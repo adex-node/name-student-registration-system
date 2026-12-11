@@ -1,7 +1,7 @@
 import teacher from "../models/teacherModel.js";
 
 import bcrpt from "bcrypt";
-import user from "../models/User.js";
+import User from "../models/user.js";
 
 const createTeacher=async(req ,res ,next)=>{
     try{
