@@ -19,18 +19,29 @@ function Login() {
     setError('');
 
     try {
-      const response = await api.post('/login', {
+      const response = await api.post('/api/login', {
         email,
         password,
       });
 
       if (response.data.success && response.data.token) {
+
+        // Save authentication token
         sessionStorage.setItem('token', response.data.token);
 
+        // Save logged-in user information
+        sessionStorage.setItem(
+          'user',
+          JSON.stringify(response.data.user)
+        );
+
+        // Navigate to dashboard
         navigate('/dashboard');
+
       } else {
         setError(response.data.message || 'Login failed');
       }
+
     } catch (err) {
       setError(
         err.response?.data?.message ||

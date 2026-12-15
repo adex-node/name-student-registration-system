@@ -83,16 +83,19 @@ res.status(201).json({
 
 const getAllStudents = async (req, res) => {
     try {
-        const foundStudents = await student.find();
+       const foundStudents = await student
+  .find()
+  .select("-password");
 
        
-        if (foundStudents.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "Students not found"
-            });
-        }
-
+      if (foundStudents.length === 0) {
+  return res.status(200).json({
+    success: true,
+    message: "No students found",
+    count: 0,
+    students: []
+  });
+}
         // Send response
         return res.status(200).json({
             success: true,
@@ -111,7 +114,29 @@ const getAllStudents = async (req, res) => {
     }
 };
 
+const getMyProfile = async (req, res, next) => {
+  try {
+    const myStudent = await student
+      .findOne({ user: req.user.id })
+      .select("-password");
 
+    if (!myStudent) {
+      return res.status(404).json({
+        success: false,
+        message: "Student profile not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "My profile fetched successfully",
+      student: myStudent
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
 
  // get  student  by  id  only
  const getStudentById=async(req,res,next)=>{
@@ -218,5 +243,12 @@ const getAllStudents = async (req, res) => {
    }
 
 
-        export  {creat,getAllStudents,getStudentById, updatedStudent, deleteStudent};
+       export {
+  creat,
+  getAllStudents,
+  getStudentById,
+  updatedStudent,
+  deleteStudent,
+  getMyProfile
+};
      
