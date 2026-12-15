@@ -46,50 +46,58 @@ const register=async(req ,res,next)=>{
 
 // user login
 
-const login=async(req ,res,next)=>{
-    try{
-        console.log("LOGIN FUNCTION STARTED");
-        console.log("Request body:", req.body);
-const {password,email}=req.body;
-const foundUser=await user.findOne({email});
 
-if(!foundUser){
-    return res.status(400).json({
-        success:true,
-        message:"invalid email and  password"
-    });
-}
-// maches  hased  password
+const login = async (req, res, next) => {
+  try {
+    const { password, email } = req.body;
 
+    const foundUser = await user.findOne({ email });
 
-
-const isMacth = await bcrypt.compare(password, foundUser.password);
-if(!isMacth){
-    return res.status(400).json({
-        success:false,
-        massage:"imvalid email and password"
-    });
-}
-
-const token = jwt.sign(
-            {
-                id: foundUser._id,
-                role: foundUser.role
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: "1d"
-            }
-        );
-return res.status(200).json({
-    success:true,
-    message:"login is  successfully",
-    token
-})
-    }catch(error){
-        next(error);
+    if (!foundUser) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email or password"
+      });
     }
-}
+
+    const isMatch = await bcrypt.compare(
+      password,
+      foundUser.password
+    );
+
+    if (!isMatch) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email or password"
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        id: foundUser._id,
+        role: foundUser.role
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
+      token,
+      user: {
+        id: foundUser._id,
+        name: foundUser.name,
+        email: foundUser.email,
+        role: foundUser.role
+      }
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
 
 // module  exports
 
