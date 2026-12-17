@@ -81,7 +81,7 @@ app.use("/api/greade", greadeRouter);
 app.use("/api", ntifacationRouter);
 app.use("/api/offerings", offeringRouter);
 app.use("/api", authRouter);
-app.use("/", studentRouter);
+app.use("/api", studentRouter);
 
 
 

@@ -1,51 +1,52 @@
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import api from '../../services/api';
-import './Login.css';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../../services/api";
+import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
-      const response = await api.post('/api/login', {
-        email,
-        password,
-      });
+      const response = await api.post('/login', {
+  email,
+  password
+});
 
-      if (response.data.success && response.data.token) {
+      const { success, token, user, message } = response.data;
 
-        // Save authentication token
-        sessionStorage.setItem('token', response.data.token);
-
-        // Save logged-in user information
-        sessionStorage.setItem(
-          'user',
-          JSON.stringify(response.data.user)
-        );
-
-        // Navigate to dashboard
-        navigate('/dashboard');
-
-      } else {
-        setError(response.data.message || 'Login failed');
+      if (!success || !token || !user) {
+        setError(message || "Invalid login response.");
+        return;
       }
+
+      const role = user.role?.toLowerCase();
+
+      if (!["admin", "student"].includes(role)) {
+        setError("Your account role is not supported.");
+        return;
+      }
+
+      sessionStorage.setItem("token", token);
+      sessionStorage.setItem("user", JSON.stringify(user));
+
+      navigate("/dashboard", { replace: true });
 
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        'Login failed. Please check your connection.'
+        "Login failed. Please check your email and password."
       );
     } finally {
       setLoading(false);
@@ -76,6 +77,7 @@ function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
+              autoComplete="email"
               required
             />
           </div>
@@ -88,14 +90,19 @@ function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
+              autoComplete="current-password"
               required
             />
           </div>
 
-          {error && <p className="login-error">{error}</p>}
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
+            </p>
+          )}
 
           <button type="submit" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
