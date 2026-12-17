@@ -60,15 +60,7 @@ const registerCourse = async (req, res, next) => {
         }
 
       
-        if (
-            courseOffering.enrolledCount >=
-            courseOffering.capacity
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Course is full"
-            });
-        }
+       
 
      
         if (
@@ -165,18 +157,11 @@ const getRegisterCourseById = async (req, res, next) => {
 
 
 const updateRegistration = async (req, res, next) => {
+    const session = await CourseRegistration.startSession();
+
     try {
         const { id } = req.params;
         const { status } = req.body;
-
-        const registration = await CourseRegistration.findById(id);
-
-        if (!registration) {
-            return res.status(404).json({
-                success: false,
-                message: "Registration not found"
-            });
-        }
 
         if (!["approved", "rejected"].includes(status)) {
             return res.status(400).json({
@@ -185,38 +170,119 @@ const updateRegistration = async (req, res, next) => {
             });
         }
 
-        registration.status = status;
+        let updatedRegistration;
 
-        await registration.save();
+        await session.withTransaction(async () => {
+            const registration = await CourseRegistration
+                .findById(id)
+                .session(session);
+
+            if (!registration) {
+                const error = new Error("Registration not found");
+                error.statusCode = 404;
+                throw error;
+            }
+
+            const oldStatus = registration.status;
+
+            if (oldStatus === status) {
+                updatedRegistration = registration;
+                return;
+            }
+
+            const offeringId = registration.courseOffering;
+
+            if (oldStatus !== "approved" && status === "approved") {
+                const offering = await CourseOffering.findOneAndUpdate(
+                    {
+                        _id: offeringId,
+                        $expr: {
+                            $lt: ["$enrolledCount", "$capacity"]
+                        }
+                    },
+                    { $inc: { enrolledCount: 1 } },
+                    { new: true, session }
+                );
+
+                if (!offering) {
+                    const error = new Error("Course is full");
+                    error.statusCode = 400;
+                    throw error;
+                }
+            }
+
+            if (oldStatus === "approved" && status === "rejected") {
+                const offering = await CourseOffering.findOneAndUpdate(
+                    {
+                        _id: offeringId,
+                        enrolledCount: { $gt: 0 }
+                    },
+                    { $inc: { enrolledCount: -1 } },
+                    { new: true, session }
+                );
+
+                if (!offering) {
+                    throw new Error("Course enrollment count is inconsistent");
+                }
+            }
+
+            registration.status = status;
+            await registration.save({ session });
+
+            updatedRegistration = registration;
+        });
 
         return res.status(200).json({
             success: true,
             message: "Registration status updated successfully",
-            registration
+            registration: updatedRegistration
         });
 
     } catch (error) {
         next(error);
+    } finally {
+        await session.endSession();
     }
 };
 
 
 
 const deleteRegistration = async (req, res, next) => {
+    const session = await CourseRegistration.startSession();
+
     try {
         const { id } = req.params;
 
-        const registration =
-            await CourseRegistration.findById(id);
+        await session.withTransaction(async () => {
+            const registration = await CourseRegistration
+                .findById(id)
+                .session(session);
 
-        if (!registration) {
-            return res.status(404).json({
-                success: false,
-                message: "Registration not found"
-            });
-        }
+            if (!registration) {
+                const error = new Error("Registration not found");
+                error.statusCode = 404;
+                throw error;
+            }
 
-        await CourseRegistration.findByIdAndDelete(id);
+            if (registration.status === "approved") {
+                const offering = await CourseOffering.findOneAndUpdate(
+                    {
+                        _id: registration.courseOffering,
+                        enrolledCount: { $gt: 0 }
+                    },
+                    { $inc: { enrolledCount: -1 } },
+                    { new: true, session }
+                );
+
+                if (!offering) {
+                    throw new Error(
+                        "Course enrollment count is inconsistent"
+                    );
+                }
+            }
+
+            await CourseRegistration.findByIdAndDelete(id).session(session);
+        });
 
         return res.status(200).json({
             success: true,
@@ -225,6 +291,8 @@ const deleteRegistration = async (req, res, next) => {
 
     } catch (error) {
         next(error);
+    } finally {
+        await session.endSession();
     }
 };
 

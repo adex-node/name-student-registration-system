@@ -76,12 +76,12 @@ app.use("/uploads", express.static("uploads"));
 app.use("/api/payment", paymentRouter);
 app.use("/api/teacher", teacherRouter);
 app.use("/api/registration", registrationRouter);
-app.use("/", courseRouter);
+app.use("/api", courseRouter);
 app.use("/api/greade", greadeRouter);
 app.use("/api", ntifacationRouter);
 app.use("/api/offerings", offeringRouter);
 app.use("/api", authRouter);
-app.use("/api", studentRouter);
+app.use("/api/student", studentRouter);
 
 
 

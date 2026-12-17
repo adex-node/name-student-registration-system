@@ -7,7 +7,7 @@ import jwt from "jsonwebtoken";
 
 const register=async(req ,res,next)=>{
     try{
-        const {name,email,password,role}=req.body;
+       const {name,email,password}=req.body;
 
         const existingUser=await user.findOne({email})
         if(existingUser){
@@ -24,20 +24,30 @@ const register=async(req ,res,next)=>{
 
         }
 
-        const saveUser=await user.create({
-            name,email,password: hashPassword,role
-        });
+        console.log("REGISTER REQUEST RECEIVED");
+console.log("REGISTER EMAIL:", email);
+const saveUser = await user.create({
+  name,
+  email,
+  password: hashPassword,
+  role: "student"
+});
 
-        res.status(201).json({
-            success:true,
-            message:"rgister is  successfully",saveUser:{
-                name:saveUser.name,
-                email:saveUser.email,
-                role:saveUser.role
-            }
 
-            
-        });
+// MongoDB test
+const totalUsers = await user.countDocuments();
+
+
+
+res.status(201).json({
+  success: true,
+  message: "Register is successful",
+  saveUser: {
+    name: saveUser.name,
+    email: saveUser.email,
+    role: saveUser.role
+  }
+});
 
     }catch(error){
         next(error);
@@ -49,9 +59,11 @@ const register=async(req ,res,next)=>{
 
 const login = async (req, res, next) => {
   try {
+   
+
     const { password, email } = req.body;
 
-    const foundUser = await user.findOne({ email });
+   const foundUser = await user.findOne({ email }).select("+password");
 
     if (!foundUser) {
       return res.status(400).json({

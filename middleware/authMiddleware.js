@@ -1,7 +1,5 @@
 import jwt from "jsonwebtoken";
-console.log("AUTH MIDDLEWARE FILE LOADED");
 
-console.log(" AUTH FILE LOADED");
 
 const authMiddleware = (req, res, next) => {
        console.log("AUTH MIDDLEWARE RUNNING");
@@ -12,7 +10,7 @@ const authMiddleware = (req, res, next) => {
 
         const authHeader = req.headers.authorization;
 
-        console.log("AUTH HEADER:", authHeader);
+      
 
         if (!authHeader) {
             return res.status(401).json({
@@ -35,7 +33,7 @@ const authMiddleware = (req, res, next) => {
             process.env.JWT_SECRET
         );
 
-        console.log("DECODED USER:", decoded);
+     
 
         req.user = decoded;
 

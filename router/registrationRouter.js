@@ -10,8 +10,19 @@ import adminMiddleware from "../middleware/adminMiddleware.js";
 
 
 router.post("/", authMiddleware,registerCourse);
-router.get("/register",authMiddleware,getAllRegistration);
-router.get("/register/:id",authMiddleware, getRegisterCourseById);
+router.get(
+  "/register",
+  authMiddleware,
+  adminMiddleware,
+  getAllRegistration
+);
+
+router.get(
+  "/register/:id",
+  authMiddleware,
+  adminMiddleware,
+  getRegisterCourseById
+);
 router.patch("/register/:id",authMiddleware,adminMiddleware, updateRegistration );
 router.delete("/register/:id",authMiddleware,adminMiddleware,deleteRegistration);
 

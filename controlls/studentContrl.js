@@ -1,129 +1,148 @@
 
 
 
-import student from "../models/student.js";
+
+import Student from "../models/student.js";
 import User from "../models/user.js";
 import bcrypt from "bcrypt";
+import mongoose from "mongoose";
 
 
+const creat = async (req, res, next) => {
+  const session = await mongoose.startSession();
 
- const creat=async(req ,res)=>{
-    try{
-
-    console.log("CREATE STUDENT CONTROLLER REACHED");
-    console.log("REQUEST BODY:", req.body);
+  try {
+    const {
+      student_name,
+      department,
+      gender,
+      studentType,
+      password,
+      email,
+      phone,
+      studentId
+    } = req.body;
 
    
-     const {
-  student_name,
-  department,
-  gender,
-  studentType,
-  password,
-  email,
-  phone,
-  studentId
-} = req.body;
-   const foundUser = await User.findOne({ email });
+    if (
+      !student_name ||
+      !department ||
+      !gender ||
+      !studentType ||
+      !password ||
+      !email ||
+      !phone ||
+      !studentId
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "All student fields are required"
+      });
+    }
 
-if (foundUser) {
-  return res.status(400).json({
-    success: false,
-    message: "Email already exists"
-  });
-}
+    const normalizedEmail = email.toLowerCase().trim();
+
+ 
+    const existingUser = await User.findOne({
+      email: normalizedEmail
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "Email already exists"
+      });
+    }
+
+ 
+    const existingStudent = await Student.findOne({
+      studentId: studentId.trim()
+    });
+
+    if (existingStudent) {
+      return res.status(409).json({
+        success: false,
+        message: "Student ID already exists"
+      });
+    }
+
     
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-      const foundStudentId = await student.findOne({ studentId });
+    let studentData;
 
-if (foundStudentId) {
-  return res.status(400).json({
-    success: false,
-    message: "Student ID already exists"
-  });
-}
-      //  hashed  password
-      const hashedPassword = await bcrypt.hash(password, 10);
-     
+   
+    await session.withTransaction(async () => {
+      const [newUser] = await User.create(
+        [{
+          name: student_name,
+          email: normalizedEmail,
+          password: hashedPassword,
+          role: "student"
+        }],
+        { session }
+      );
 
-    const newUser = await User.create({
-  name: student_name,
-  email,
-  password: hashedPassword,
-  role: "student"
-});
-// create  new   user  and  student
+      [studentData] = await Student.create(
+        [{
+          user: newUser._id,
+          student_name,
+          studentId: studentId.trim(),
+          department,
+          gender,
+          studentType,
+          email: normalizedEmail,
+          phone
+        }],
+        { session }
+      );
+    });
 
+    return res.status(201).json({
+      success: true,
+      message: "Student created successfully",
+      student: studentData
+    });
 
-     const studentData = await student.create({
-  user: newUser._id,
-  student_name,
-  studentId,
-  department,
-  gender,
-  studentType,
-  password: hashedPassword,
-  email,
-  phone
-});
+  } catch (error) {
+    next(error);
 
-const safeStudent = studentData.toObject();
-delete safeStudent.password;
-res.status(201).json({
-    messag:"student created successfully",studentData:safeStudent});
-
-
-    }catch(error){
-         console.error(error);
-       res. status(500).json({message:"internal  server error"});
-    }
- }  
-//  get  all students
-
-
-const getAllStudents = async (req, res) => {
-    try {
-       const foundStudents = await student
-  .find()
-  .select("-password");
-
-       
-      if (foundStudents.length === 0) {
-  return res.status(200).json({
-    success: true,
-    message: "No students found",
-    count: 0,
-    students: []
-  });
-}
-        // Send response
-        return res.status(200).json({
-            success: true,
-            message: "Students fetched successfully",
-            count: foundStudents.length,
-            students: foundStudents
-        });
-
-    } catch (error) {
-        console.error("Get All Students Error:", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error"
-        });
-    }
+  } finally {
+    await session.endSession();
+  }
 };
+
+
+
+
+
+const getAllStudents = async (req, res, next) => {
+  try {
+    const students = await Student.find()
+      .select("-password");
+
+    return res.status(200).json({
+      success: true,
+      count: students.length,
+      students
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
 
 const getMyProfile = async (req, res, next) => {
   try {
-    const myStudent = await student
-      .findOne({ user: req.user.id })
-      .select("-password");
+    const myStudent = await Student.findOne({
+      user: req.user.id
+    }).select("-password");
 
     if (!myStudent) {
       return res.status(404).json({
         success: false,
-        message: "Student profile not found"
+        message: "Student profile not found. Contact the administrator."
       });
     }
 
@@ -138,112 +157,104 @@ const getMyProfile = async (req, res, next) => {
   }
 };
 
- // get  student  by  id  only
- const getStudentById=async(req,res,next)=>{
-    try{const {id}= req.params;
-       const saveStudent = await student
-  .findById(id)
-  .select("-password");
-        if(! saveStudent){
-           return res.status(404).json({
-                success:false,
-                message:"student  not  found"
-            });
-        }
-        return res.status(200).json({
-            success:true,
-            message:"student  feached  seccessful",
-           saveStudent
-        });
+const getStudentById = async (req, res, next) => {
+  try {
+    const saveStudent = await Student.findById(req.params.id)
+      .select("-password");
 
-
-
-    }catch(error){
-      next(error);
+    if (!saveStudent) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
     }
- };
 
- //update  student 
-  const updatedStudent = async (req, res, next) => {
-    try {
-        const { id } = req.params;
+    return res.status(200).json({
+      success: true,
+      student: saveStudent
+    });
 
-        const allowedFields = [
-            "student_name",
-            "email",
-            "phone",
-            "department",
-            "gender"
-        ];
-
-        const updateData = {};
-
-        allowedFields.forEach((field) => {
-            if (req.body[field] !== undefined) {
-                updateData[field] = req.body[field];
-            }
-        });
-
-        if (Object.keys(updateData).length === 0) {
-            return res.status(400).json({
-                success: false,
-                message: "No valid fields provided"
-            });
-        }
-
-        const updatedStudent = await student.findByIdAndUpdate(
-            id,
-            { $set: updateData },
-            {
-                new: true,
-                runValidators: true
-            }
-        ).select("-password");
-
-        if (!updatedStudent) {
-            return res.status(404).json({
-                success: false,
-                message: "Student not found"
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            message: "Student updated successfully",
-            updatedStudent
-        });
-
-    } catch (error) {
-        next(error);
-    }
+  } catch (error) {
+    next(error);
+  }
 };
 
-  //  delete  student
+
+const updatedStudent = async (req, res, next) => {
+  try {
+    const allowedFields = [
+      "student_name",
+      "email",
+      "phone",
+      "department",
+      "gender"
+    ];
+
+    const updateData = {};
+
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updateData[field] = req.body[field];
+      }
+    }
+
+    if (!Object.keys(updateData).length) {
+      return res.status(400).json({
+        success: false,
+        message: "No valid fields provided"
+      });
+    }
+
+    const updated = await Student.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Student updated successfully",
+      student: updated
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+const deleteStudent = async (req, res, next) => {
+  try {
+    const deleted = await Student.findByIdAndDelete(req.params.id);
+
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
 
   
-   const deleteStudent=async(req,res,next)=>{
-    try{
-        const {id}=req.params;
-         const delelteStudent=await student.findByIdAndDelete(id)
-         if(!delelteStudent){
-            return res.status(404).json({
-                success:false,
-                messgae:"deleted  student  not found"
-            });
-         }
+    await User.findByIdAndDelete(deleted.user);
 
-         return res.status(200).json({
-            success:true,
-            message:"deleted student  successfully"
-         })
+    return res.status(200).json({
+      success: true,
+      message: "Student and associated account deleted"
+    });
 
-    }catch(error){
-        next(error);
-    }
-   }
+  } catch (error) {
+    next(error);
+  }
+};
 
-
-       export {
+export {
   creat,
   getAllStudents,
   getStudentById,
@@ -251,4 +262,3 @@ const getMyProfile = async (req, res, next) => {
   deleteStudent,
   getMyProfile
 };
-     
