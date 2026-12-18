@@ -113,16 +113,36 @@ const creat = async (req, res, next) => {
 };
 
 
-
-
-
 const getAllStudents = async (req, res, next) => {
   try {
-    const students = await Student.find()
-      .select("-password");
+    const { search } = req.query;
+  
+
+    let filter = {};
+
+    if (search && search.trim()) {
+      const searchRegex = new RegExp(
+        search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "i"
+      );
+
+      filter = {
+        $or: [
+          { student_name: searchRegex },
+          { studentId: searchRegex },
+          { email: searchRegex },
+          { department: searchRegex }
+        ]
+      };
+    }
+
+    const students = await Student.find(filter)
+      .populate("user", "name email role")
+      .sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
+      message: "Students fetched successfully",
       count: students.length,
       students
     });
@@ -133,11 +153,24 @@ const getAllStudents = async (req, res, next) => {
 };
 
 
+
+
+
+
 const getMyProfile = async (req, res, next) => {
   try {
+    const userId = req.user?.id || req.user?._id;
+
+    if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid user ID in authentication token"
+      });
+    }
+console.log("PROFILE USER ID:", req.user);
     const myStudent = await Student.findOne({
-      user: req.user.id
-    }).select("-password");
+      user: userId
+    });
 
     if (!myStudent) {
       return res.status(404).json({
