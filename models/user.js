@@ -31,7 +31,12 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ["admin", "student", "teacher"],
     default: "student"
-  }
+  },
+  isActive: {
+  type: Boolean,
+  default: true
+}
+
 });
 
 const User =

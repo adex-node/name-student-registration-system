@@ -1,4 +1,4 @@
-
+import Teacher from "../models/teacherModel.js";
 import Student from "../models/student.js";
 import CourseOffering from "../models/CourseOffering.js";
 import CourseRegistration from "../models/CourseRegistration.js";
@@ -215,9 +215,127 @@ const releaseGrade = async (req, res, next) => {
   }
 };
 
+// 4. TEACHER ADDS STUDENT GRADE
+const addTeacherGrade = async (req, res, next) => {
+  try {
+    if (req.user.role !== "teacher") {
+      return res.status(403).json({
+        success: false,
+        message: "Only teachers can add grades"
+      });
+    }
+
+    const { studentId, courseOfferingId, score } = req.body;
+
+    if (!studentId || !courseOfferingId || score === undefined || score === "") {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required"
+      });
+    }
+
+    const numericScore = Number(score);
+
+    if (!Number.isFinite(numericScore) || numericScore < 0 || numericScore > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Score must be between 0 and 100"
+      });
+    }
+
+    // Find logged-in teacher
+    const teacher = await Teacher.findOne({
+      user: req.user.id,
+      isActive: true
+    });
+
+    if (!teacher) {
+      return res.status(404).json({
+        success: false,
+        message: "Teacher profile not found"
+      });
+    }
+
+    // Check course assignment
+    const offering = await CourseOffering.findOne({
+      _id: courseOfferingId,
+      teacher: teacher._id
+    });
+
+    if (!offering) {
+      return res.status(403).json({
+        success: false,
+        message: "This course is not assigned to you"
+      });
+    }
+
+    // Find student
+    const student = await Student.findById(studentId);
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
+
+    // Check approved registration
+    const registration = await CourseRegistration.findOne({
+      student: student._id,
+      courseOffering: offering._id,
+      status: "approved"
+    });
+
+    if (!registration) {
+      return res.status(400).json({
+        success: false,
+        message: "Student is not approved for this course"
+      });
+    }
+
+    // Prevent duplicate grade
+    const existingGrade = await Grade.findOne({
+      student: student._id,
+      courseOffering: offering._id
+    });
+
+    if (existingGrade) {
+      return res.status(409).json({
+        success: false,
+        message: "Grade already exists for this student"
+      });
+    }
+
+    const grade = await Grade.create({
+      student: student._id,
+      courseOffering: offering._id,
+      score: numericScore,
+      status: "pending"
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Grade added successfully",
+      grade
+    });
+
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Grade already exists for this student"
+      });
+    }
+
+    next(error);
+  }
+};
+
+
 
 export {
   addGreade,
   getGreade,
-  releaseGrade
+  releaseGrade,
+  addTeacherGrade
 };

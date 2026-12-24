@@ -7,7 +7,8 @@ import {
   getStudentById,
   updatedStudent,
   deleteStudent,
-  getMyProfile
+  getMyProfile,
+  reactivateStudent
 } from "../controlls/studentContrl.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -20,6 +21,16 @@ router.get("/", authMiddleware, adminMiddleware, getAllStudents);
 router.get("/me", authMiddleware, getMyProfile);
 router.get("/:id", authMiddleware, adminMiddleware, getStudentById);
 router.put("/:id", authMiddleware, adminMiddleware, updatedStudent);
+
+
 router.delete("/:id", authMiddleware, adminMiddleware, deleteStudent);
+
+
+router.patch(
+  "/:id/reactivate",
+  authMiddleware,
+  adminMiddleware,
+  reactivateStudent
+);
 
 export default router;

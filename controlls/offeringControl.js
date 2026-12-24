@@ -1,34 +1,60 @@
+
 import CourseOffering from "../models/CourseOffering.js";
 import Course from "../models/courseModel.js";
+import Teacher from "../models/teacherModel.js";
 
- const createOffering = async (req, res, next) => {
+
+  const createOffering = async (req, res, next) => {
+  console.log("CREATE OFFERING FUNCTION CALLED");
   try {
     const {
       courseId,
+      teacherId,
       semester,
       academicYear,
       capacity
     } = req.body;
+    console.log("OFFERING REQUEST:", req.body);
+console.log("RECEIVED COURSE ID:", courseId);
 
-  
-    if (!courseId || !semester || !academicYear || !capacity) {
+    if (
+      !courseId ||
+      !teacherId ||
+      !semester ||
+      !academicYear ||
+      capacity === undefined
+    ) {
       return res.status(400).json({
         success: false,
         message: "All fields are required"
       });
     }
 
-  
-
-    
-    if (!Number.isInteger(capacity) || capacity < 1) {
+    if (!Number.isInteger(Number(capacity)) || Number(capacity) < 1) {
       return res.status(400).json({
         success: false,
         message: "Capacity must be a positive integer"
       });
     }
 
- 
+    const course = await Course.findById(courseId);
+
+    if (!course) {
+      return res.status(404).json({
+        success: false,
+        message: "Course not found"
+      });
+    }
+
+    const teacher = await Teacher.findById(teacherId);
+
+    if (!teacher || !teacher.isActive) {
+      return res.status(404).json({
+        success: false,
+        message: "Active teacher not found"
+      });
+    }
+
     const existingOffering = await CourseOffering.findOne({
       course: courseId,
       semester,
@@ -42,12 +68,12 @@ import Course from "../models/courseModel.js";
       });
     }
 
-   
     const offering = await CourseOffering.create({
       course: courseId,
+      teacher: teacherId,
       semester,
       academicYear,
-      capacity
+      capacity: Number(capacity)
     });
 
     return res.status(201).json({
@@ -61,116 +87,205 @@ import Course from "../models/courseModel.js";
   }
 };
 
-const 	getAllOfferings=async(req ,res,next)=>{
-    try{
-   const offerings = await CourseOffering.find()
-  .populate("course");
+const getAllOfferings = async (req, res, next) => {
+  try {
+    const offerings = await CourseOffering.find()
+      .populate("course")
+      .populate({
+        path: "teacher",
+        populate: {
+          path: "user",
+          select: "name email"
+        }
+      });
 
-if( offerings.length==0){
-    return res.status(404).json({
-        success:false,
-        message:"course  is  not  found"
+    return res.status(200).json({
+      success: true,
+      message: "Course offerings fetched successfully",
+      offerings
     });
-}
-res.status(200).json({
-    success:true,
-    message:"course feched  successfully",offerings
-});
 
-    }catch(error){
-        nrxt(error);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getMyAssignedOfferings = async (req, res, next) => {
+  try {
+    if (req.user.role !== "teacher") {
+      return res.status(403).json({
+        success: false,
+        message: "Only teachers can access assigned courses"
+      });
     }
-}
 
-const getOfferingById=async(req ,res ,next)=>{
-    try{
-      const offering = await CourseOffering.findById(
-  req.params.id
-).populate("course");
-if(! offering ){
-    return res.status(404).json({
-        success:false,
-        message:"course  is  not  found"
+    const teacher = await Teacher.findOne({
+      user: req.user.id,
+      isActive: true
     });
-}
-res.status(200).json({
-    success:true,
-    message:"course  feched  successfully", offering 
-});
 
-
-    }catch(error){
-        next(error);
+    if (!teacher) {
+      return res.status(404).json({
+        success: false,
+        message: "Teacher profile not found"
+      });
     }
-}
 
-const updateOffering=async(req ,res,next)=>{
-    try{
-      const {
+    const offerings = await CourseOffering.find({
+      teacher: teacher._id
+    })
+      .populate("course")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: offerings.length,
+      offerings
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getOfferingById = async (req, res, next) => {
+  try {
+    const offering = await CourseOffering.findById(req.params.id)
+      .populate("course")
+      .populate("teacher");
+
+    if (!offering) {
+      return res.status(404).json({
+        success: false,
+        message: "Course offering not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Course offering fetched successfully",
+      offering
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updateOffering = async (req, res, next) => {
+  try {
+    const {
       courseId,
+      teacherId,
       semester,
       academicYear,
       capacity
     } = req.body;
 
-    const coures=await  CourseOffering.findById(courseId)
-    if(!coures){
-        return res.status({
-            success:false,
-            message:"course  is  not  found"
+    const updates = {};
+
+    if (courseId !== undefined) {
+      const course = await Course.findById(courseId);
+
+      if (!course) {
+        return res.status(404).json({
+          success: false,
+          message: "Course not found"
         });
+      }
+
+      updates.course = courseId;
     }
-const updateOffering=await  CourseOffering.findByIdAndUpdate(
-id,{$set: { courseId,
-      semester,
-      academicYear,
-      capacity}},
-            {
-                new: true,
-                runValidators: true}
 
-)
+    if (teacherId !== undefined) {
+      const teacher = await Teacher.findById(teacherId);
 
-if(!updateOffering){
- return res.status(404).json({
-    success:false,
-massage:"course  is  not  found" })
-}
-   res.status(200).json({
-    success:true,
-    message:"offering  updaye  successfully",updateOffering
-   });
+      if (!teacher || !teacher.isActive) {
+        return res.status(404).json({
+          success: false,
+          message: "Active teacher not found"
+        });
+      }
 
-
-
-    }catch(error){
-        next();
+      updates.teacher = teacherId;
     }
-}
 
-const  deleteOffering=async(req ,res ,next)=>{
-  try{
-  const deletedOffering =
-  await CourseOffering.findByIdAndDelete(
-    req.params.id
-  );
-    if( !deletedOffering){
+    if (semester !== undefined) updates.semester = semester;
+    if (academicYear !== undefined) updates.academicYear = academicYear;
+
+    if (capacity !== undefined) {
+      if (!Number.isInteger(Number(capacity)) || Number(capacity) < 1) {
+        return res.status(400).json({
+          success: false,
+          message: "Capacity must be a positive integer"
+        });
+      }
+
+      if (Number(capacity) < (await CourseOffering.findById(req.params.id))?.enrolledCount) {
+        return res.status(400).json({
+          success: false,
+          message: "Capacity cannot be less than enrolled students"
+        });
+      }
+
+      updates.capacity = Number(capacity);
+    }
+
+    const updatedOffering = await CourseOffering.findByIdAndUpdate(
+      req.params.id,
+      { $set: updates },
+      { new: true, runValidators: true }
+    )
+      .populate("course")
+      .populate("teacher");
+
+    if (!updatedOffering) {
       return res.status(404).json({
-        success:false,
-        message:"deleted  course  is  not  found!"
+        success: false,
+        message: "Course offering not found"
       });
     }
-res.status(200).json({
-  success:true,
-  message:"deleted  course  is  successfully"
-})
 
+    return res.status(200).json({
+      success: true,
+      message: "Course offering updated successfully",
+      offering: updatedOffering
+    });
 
-  }catch(error){
-    next();
+  } catch (error) {
+    next(error);
   }
-}
+};
 
-export { getAllOfferings, getOfferingById, updateOffering, deleteOffering, createOffering
+const deleteOffering = async (req, res, next) => {
+  try {
+    const deletedOffering = await CourseOffering.findByIdAndDelete(
+      req.params.id
+    );
 
+    if (!deletedOffering) {
+      return res.status(404).json({
+        success: false,
+        message: "Course offering not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Course offering deleted successfully"
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+export {
+  getAllOfferings,
+  getMyAssignedOfferings,
+  getOfferingById,
+  updateOffering,
+  deleteOffering,
+  createOffering,
+  
 };

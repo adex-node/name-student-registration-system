@@ -214,7 +214,11 @@ const getStudentById = async (req, res, next) => {
 
 
 const updatedStudent = async (req, res, next) => {
+  const session = await mongoose.startSession();
+
   try {
+    const { id } = req.params;
+
     const allowedFields = [
       "student_name",
       "email",
@@ -231,25 +235,66 @@ const updatedStudent = async (req, res, next) => {
       }
     }
 
-    if (!Object.keys(updateData).length) {
+    if (Object.keys(updateData).length === 0) {
       return res.status(400).json({
         success: false,
         message: "No valid fields provided"
       });
     }
 
-    const updated = await Student.findByIdAndUpdate(
-      req.params.id,
-      { $set: updateData },
-      { new: true, runValidators: true }
-    ).select("-password");
-
-    if (!updated) {
-      return res.status(404).json({
-        success: false,
-        message: "Student not found"
-      });
+    if (updateData.email) {
+      updateData.email = updateData.email.toLowerCase().trim();
     }
+
+    await session.withTransaction(async () => {
+      const existingStudent = await Student.findById(id)
+        .session(session);
+
+      if (!existingStudent) {
+        throw new Error("STUDENT_NOT_FOUND");
+      }
+
+      // Check duplicate email
+      if (
+        updateData.email &&
+        updateData.email !== existingStudent.email
+      ) {
+        const duplicateUser = await User.findOne({
+          email: updateData.email,
+          _id: { $ne: existingStudent.user }
+        }).session(session);
+
+        if (duplicateUser) {
+          throw new Error("EMAIL_ALREADY_EXISTS");
+        }
+      }
+
+      // Update Student profile
+      Object.assign(existingStudent, updateData);
+
+      await existingStudent.save({ session });
+
+      // Update linked User account
+      const userUpdate = {};
+
+      if (updateData.student_name) {
+        userUpdate.name = updateData.student_name;
+      }
+
+      if (updateData.email) {
+        userUpdate.email = updateData.email;
+      }
+
+      if (Object.keys(userUpdate).length > 0) {
+        await User.findByIdAndUpdate(
+          existingStudent.user,
+          { $set: userUpdate },
+          { session, runValidators: true }
+        );
+      }
+    });
+
+    const updated = await Student.findById(id);
 
     return res.status(200).json({
       success: true,
@@ -258,28 +303,54 @@ const updatedStudent = async (req, res, next) => {
     });
 
   } catch (error) {
-    next(error);
-  }
-};
-
-
-const deleteStudent = async (req, res, next) => {
-  try {
-    const deleted = await Student.findByIdAndDelete(req.params.id);
-
-    if (!deleted) {
+    if (error.message === "STUDENT_NOT_FOUND") {
       return res.status(404).json({
         success: false,
         message: "Student not found"
       });
     }
 
-  
-    await User.findByIdAndDelete(deleted.user);
+    if (error.message === "EMAIL_ALREADY_EXISTS") {
+      return res.status(409).json({
+        success: false,
+        message: "Email already exists"
+      });
+    }
+
+    next(error);
+
+  } finally {
+    await session.endSession();
+  }
+};
+
+
+
+const deleteStudent = async (req, res, next) => {
+  try {
+    const student = await Student.findById(req.params.id);
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
+
+    if (student.status === "inactive") {
+      return res.status(400).json({
+        success: false,
+        message: "Student is already inactive"
+      });
+    }
+
+    student.status = "inactive";
+    await student.save();
 
     return res.status(200).json({
       success: true,
-      message: "Student and associated account deleted"
+      message: "Student deactivated successfully",
+      student
     });
 
   } catch (error) {
@@ -287,11 +358,46 @@ const deleteStudent = async (req, res, next) => {
   }
 };
 
+const reactivateStudent = async (req, res, next) => {
+  try {
+    const student = await Student.findById(req.params.id);
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
+
+    if (student.status === "active") {
+      return res.status(400).json({
+        success: false,
+        message: "Student is already active"
+      });
+    }
+
+    student.status = "active";
+    await student.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Student reactivated successfully",
+      student
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+
 export {
   creat,
   getAllStudents,
   getStudentById,
   updatedStudent,
   deleteStudent,
-  getMyProfile
+  getMyProfile,
+   reactivateStudent
 };

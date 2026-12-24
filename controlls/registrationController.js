@@ -1,4 +1,4 @@
-
+import Teacher from "../models/teacherModel.js";
 import Student from "../models/student.js";
 import CourseOffering from "../models/CourseOffering.js";
 import CourseRegistration from "../models/CourseRegistration.js";
@@ -296,11 +296,66 @@ const deleteRegistration = async (req, res, next) => {
     }
 };
 
+const getMyCourseStudents = async (req, res, next) => {
+    try {
+        if (req.user.role !== "teacher") {
+            return res.status(403).json({
+                success: false,
+                message: "Only teachers can view registered students"
+            });
+        }
+
+       
+        const teacher = await Teacher.findOne({
+            user: req.user.id,
+            isActive: true
+        });
+
+        if (!teacher) {
+            return res.status(404).json({
+                success: false,
+                message: "Teacher profile not found"
+            });
+        }
+
+    
+        const offerings = await CourseOffering.find({
+            teacher: teacher._id
+        }).select("_id");
+
+        const offeringIds = offerings.map(item => item._id);
+
+      
+        const registrations = await CourseRegistration.find({
+            courseOffering: { $in: offeringIds },
+            status: { $in: ["pending", "approved"] }
+        })
+        .populate("student")
+        .populate({
+            path: "courseOffering",
+            populate: {
+                path: "course"
+            }
+        });
+
+        return res.status(200).json({
+            success: true,
+            count: registrations.length,
+            registrations
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
 
 export {
     registerCourse,
     getAllRegistration,
     getRegisterCourseById,
     updateRegistration,
-    deleteRegistration
+    deleteRegistration,
+    getMyCourseStudents
+    
+    
 };

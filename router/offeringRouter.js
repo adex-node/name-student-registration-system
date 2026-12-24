@@ -1,16 +1,31 @@
-import  express from "express";
-const router=express.Router();
+
+import express from "express";
+const router = express.Router();
+
 import authMiddleware from "../middleware/authMiddleware.js";
 import adminMiddleware from "../middleware/adminMiddleware.js";
-import{ getAllOfferings, getOfferingById, updateOffering, deleteOffering, createOffering
 
-}from "../controlls/offeringControl.js";
+import {
+  getAllOfferings,
+  getMyAssignedOfferings,
+  getOfferingById,
+  updateOffering,
+  deleteOffering,
+  createOffering
+} from "../controlls/offeringControl.js";
 
 
-router.get("/",getAllOfferings);
-router.get("/:id",adminMiddleware ,getOfferingById);
+router.get("/", authMiddleware, getAllOfferings);
+router.get("/my", authMiddleware, getMyAssignedOfferings);
+
+router.get("/:id", authMiddleware, adminMiddleware, getOfferingById);
+
+
 router.post("/", authMiddleware, adminMiddleware, createOffering);
-router.put("/:id",adminMiddleware ,updateOffering);
-router.delete("/:id",adminMiddleware ,deleteOffering);
+
+
+router.put("/:id", authMiddleware, adminMiddleware, updateOffering);
+
+router.delete("/:id", authMiddleware, adminMiddleware, deleteOffering);
 
 export default router;

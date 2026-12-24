@@ -1,5 +1,6 @@
 
 import express from "express";
+import mongoose from "mongoose";
 import dotenv from "dotenv";
 import helmet from "helmet";
 import cors from "cors";
@@ -20,6 +21,7 @@ import registrationRouter from "./router/registrationRouter.js";
 import greadeRouter from "./router/greadeRouter.js";
 import paymentRouter from "./router/paymentRouter.js";
 import ntifacationRouter from "./router/notifacationRouter.js";
+import scheduleRouter from "./router/scheduleRouter.js";
 
 
 import errorMiddleware from "./middleware/errorMiddleware.js";
@@ -82,6 +84,8 @@ app.use("/api", ntifacationRouter);
 app.use("/api/offerings", offeringRouter);
 app.use("/api", authRouter);
 app.use("/api/student", studentRouter);
+app.use("/api/schedule", scheduleRouter);
+
 
 
 
@@ -101,6 +105,8 @@ app.use(errorMiddleware);
 const startServer = async () => {
   try {
     await studentDB();
+      console.log("DATABASE NAME:", mongoose.connection.name);
+    console.log("DATABASE HOST:", mongoose.connection.host);
 
     const PORT = process.env.PORT || 7000;
 

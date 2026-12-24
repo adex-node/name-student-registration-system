@@ -1,41 +1,39 @@
+
 import mongoose from "mongoose";
 
-const greadeSchema=new mongoose.Schema({
-    student:{
+const greadeSchema = new mongoose.Schema({
+    student: {
         type: mongoose.Schema.Types.ObjectId,
-        ref:"student",
-        required:true
+        ref: "Student",
+        required: true
     },
-    courseOffering:{
-        type:	mongoose.Schema.Types.ObjectId,
-        ref:"courseOffering",
-        required:true
-    },
-    score:{
-        type:Number,
-        min:0,
-        max:100,
-        require:true
-        
 
+    courseOffering: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "courseOffering",
+        required: true
+    },
+
+    score: {
+        type: Number,
+        min: 0,
+        max: 100,
+        required: true
+    },
+
+    status: {
+        type: String,
+        enum: ["pending", "released"],
+        default: "pending"
     }
-    ,
-status: {
-    type: String,
-    enum: ["pending", "released"],
-    default: "pending"
-}
 
-    
-},
- { timestamps: true });
+}, { timestamps: true });
 
- greadeSchema.index(
-  { student: 1, courseOffering: 1 },
-  { unique: true }
-)
+greadeSchema.index(
+    { student: 1, courseOffering: 1 },
+    { unique: true }
+);
 
+const Greade = mongoose.model("greade", greadeSchema);
 
-
-const Greade=mongoose.model("greade",greadeSchema);
 export default Greade;

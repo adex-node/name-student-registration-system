@@ -1,7 +1,9 @@
 import express from "express";
 const router=express.Router();
 
-import { registerCourse,getAllRegistration, getRegisterCourseById, updateRegistration ,deleteRegistration} 
+import { registerCourse,getAllRegistration, getRegisterCourseById, updateRegistration ,deleteRegistration,
+   getMyCourseStudents
+} 
 from "../controlls/registrationController.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -16,7 +18,11 @@ router.get(
   adminMiddleware,
   getAllRegistration
 );
-
+router.get(
+  "/teacher/my-students",
+  authMiddleware,
+  getMyCourseStudents
+);
 router.get(
   "/register/:id",
   authMiddleware,

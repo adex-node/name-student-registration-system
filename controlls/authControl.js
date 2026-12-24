@@ -1,4 +1,5 @@
-import user from"../models/user.js";
+import user from "../models/user.js";
+import Student from "../models/student.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
@@ -32,7 +33,13 @@ const saveUser = await user.create({
   password: hashPassword,
   role: "student"
 });
+console.log("SAVED USER ID:", saveUser._id);
 
+const checkUser = await user.findById(saveUser._id);
+
+console.log("USER FOUND:", !!checkUser);
+console.log("DATABASE:", user.db.name);
+console.log("COLLECTION:", user.collection.name);
 
 // MongoDB test
 const totalUsers = await user.countDocuments();
@@ -57,13 +64,16 @@ res.status(201).json({
 // user login
 
 
+
 const login = async (req, res, next) => {
   try {
-   
-
     const { password, email } = req.body;
 
-   const foundUser = await user.findOne({ email }).select("+password");
+    const normalizedEmail = email?.toLowerCase().trim();
+
+    const foundUser = await user.findOne({
+      email: normalizedEmail
+    }).select("+password");
 
     if (!foundUser) {
       return res.status(400).json({
@@ -82,6 +92,20 @@ const login = async (req, res, next) => {
         success: false,
         message: "Invalid email or password"
       });
+    }
+
+    // Check student account status
+    if (foundUser.role === "student") {
+      const student = await Student.findOne({
+        user: foundUser._id
+      });
+
+      if (!student || student.status === "inactive") {
+        return res.status(403).json({
+          success: false,
+          message: "Your student account is inactive. Contact the administrator."
+        });
+      }
     }
 
     const token = jwt.sign(
@@ -109,6 +133,7 @@ const login = async (req, res, next) => {
     next(error);
   }
 };
+
 
 
 

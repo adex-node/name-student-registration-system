@@ -8,6 +8,7 @@ import {
 
 import Login from "./pages/auth/Login";
 import Dashboard from "./pages/Dashboard";
+import TeacherDashboard from "./pages/TeacherDashboard";
 
 // Protected Route
 function ProtectedRoute({ children, allowedRoles }) {
@@ -42,25 +43,28 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Login */}
-        <Route
-          path="/"
-          element={<Login />}
-        />
+        <Route path="/" element={<Login />} />
 
-        {/* Admin Dashboard */}
+        {/* Admin and Student Dashboard */}
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute
-              allowedRoles={["admin", "student"]}
-            >
+            <ProtectedRoute allowedRoles={["admin", "student"]}>
               <Dashboard />
             </ProtectedRoute>
           }
         />
 
-        {/* Unknown Routes */}
+        {/* Teacher Dashboard */}
+        <Route
+          path="/teacher-dashboard"
+          element={
+            <ProtectedRoute allowedRoles={["teacher"]}>
+              <TeacherDashboard />
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path="*"
           element={<Navigate to="/" replace />}

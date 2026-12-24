@@ -32,16 +32,18 @@ function Login() {
       }
 
       const role = user.role?.toLowerCase();
-
-      if (!["admin", "student"].includes(role)) {
-        setError("Your account role is not supported.");
-        return;
-      }
-
+if (!["admin", "student", "teacher"].includes(role)) {
+  setError("Your account role is not supported.");
+  return;
+}
       sessionStorage.setItem("token", token);
       sessionStorage.setItem("user", JSON.stringify(user));
 
-      navigate("/dashboard", { replace: true });
+    if (role === "teacher") {
+  navigate("/teacher-dashboard", { replace: true });
+} else {
+  navigate("/dashboard", { replace: true });
+}
 
     } catch (err) {
       setError(

@@ -1,0 +1,228 @@
+
+.offering-management {
+  margin-top: 30px;
+  padding: 25px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  color: #1e293b;
+}
+
+.offering-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.offering-header h2 {
+  margin: 0 0 7px;
+  font-size: 22px;
+}
+
+.offering-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.offering-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.offering-actions button,
+.offering-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.offering-refresh {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.offering-add,
+.offering-submit {
+  background: #2563eb;
+  color: white;
+}
+
+.offering-actions button:disabled,
+.offering-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.offering-message {
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.offering-message.error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.offering-message.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.offering-form {
+  padding: 22px;
+  margin-bottom: 25px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.offering-form h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.offering-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.offering-form-grid label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.offering-form-grid input,
+.offering-form-grid select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  box-sizing: border-box;
+}
+
+.offering-form-grid input:focus,
+.offering-form-grid select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #2563eb20;
+}
+
+.offering-submit {
+  margin-top: 20px;
+}
+
+.offering-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.offering-summary > div {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 5px 10px;
+  align-items: center;
+  padding: 17px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+}
+
+.offering-summary svg {
+  grid-row: span 2;
+  color: #2563eb;
+}
+
+.offering-summary span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.offering-summary strong {
+  font-size: 21px;
+}
+
+.offering-table-wrapper {
+  overflow-x: auto;
+}
+
+.offering-table-wrapper h3 {
+  margin-bottom: 15px;
+}
+
+.offering-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+}
+
+.offering-table th,
+.offering-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.offering-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 700;
+}
+
+.offering-table td small {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+}
+
+.offering-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  color: #dc2626;
+  background: #fee2e2;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.offering-empty {
+  padding: 25px;
+  text-align: center;
+  color: #64748b;
+}
+
+@media (max-width: 650px) {
+  .offering-management {
+    padding: 15px;
+  }
+
+  .offering-form-grid,
+  .offering-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .offering-header {
+    align-items: flex-start;
+  }
+}

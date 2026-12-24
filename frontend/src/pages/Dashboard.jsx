@@ -1,4 +1,4 @@
-
+import OfferingManagement from "./admin/OfferingManagement";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -10,10 +10,8 @@ import {
   ClipboardList,
   CreditCard,
   Bell,
-  Settings,
   LogOut,
   Search,
-  Menu,
   TrendingUp,
   Clock,
   UserRound,
@@ -24,16 +22,22 @@ import {
   Building2,
   IdCard,
   User,
-  CalendarDays
+  Plus,
+  X,
+  Edit,
+  UserX,
+  UserCheck
 } from "lucide-react";
 
 import api from "../services/api";
+import CourseManagement from "./admin/CourseManagement";
+import TeacherManagement from "../components/TeacherManagement";
 import "./Dashboard.css";
 
 function Dashboard() {
   const navigate = useNavigate();
 
-  // States
+  // Main states
   const [students, setStudents] = useState([]);
   const [student, setStudent] = useState(null);
 
@@ -41,7 +45,37 @@ function Dashboard() {
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Current logged-in user
+  // Create student states
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [formError, setFormError] = useState("");
+
+  const [formData, setFormData] = useState({
+    student_name: "",
+    studentId: "",
+    department: "",
+    gender: "",
+    studentType: "",
+    email: "",
+    phone: "",
+    password: ""
+  });
+
+  // Edit student states
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [editingStudentId, setEditingStudentId] = useState(null);
+  const [updating, setUpdating] = useState(false);
+
+  const [editData, setEditData] = useState({
+    student_name: "",
+    email: "",
+    phone: "",
+    department: "",
+    gender: ""
+  });
+
+  // Current user
   let currentUser = null;
 
   try {
@@ -54,6 +88,14 @@ function Dashboard() {
 
   const role = currentUser?.role?.toLowerCase();
 
+  // Scroll to section
+  const scrollToSection = (sectionId) => {
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  };
+
   // Logout
   const handleLogout = () => {
     sessionStorage.removeItem("token");
@@ -61,18 +103,19 @@ function Dashboard() {
     navigate("/");
   };
 
-  // Admin: Fetch all students
-  const fetchStudents = async () => {
+  // Admin: Fetch students
+  const fetchStudents = async (search = "") => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/student");
-
-      console.log("ALL STUDENTS:", response.data);
+      const response = await api.get("/student", {
+        params: search.trim()
+          ? { search: search.trim() }
+          : {}
+      });
 
       setStudents(response.data.students || []);
-
     } catch (err) {
       console.error("Students loading error:", err);
 
@@ -93,10 +136,7 @@ function Dashboard() {
 
       const response = await api.get("/student/me");
 
-      console.log("MY STUDENT PROFILE:", response.data);
-
       setStudent(response.data.student || null);
-
     } catch (err) {
       console.error("Student profile error:", err);
 
@@ -109,9 +149,7 @@ function Dashboard() {
     }
   };
 
-  // Fetch data according to role
-  console.log("CURRENT USER:", currentUser);
-console.log("CURRENT ROLE:", role);
+  // Initial data loading
   useEffect(() => {
     if (role === "admin") {
       fetchStudents();
@@ -123,56 +161,227 @@ console.log("CURRENT ROLE:", role);
     }
   }, [role]);
 
-  // Search students (Admin)
-  const filteredStudents = students.filter((item) => {
-    const search = searchTerm.toLowerCase();
+  // Search handler
+  const handleSearch = (e) => {
+    const value = e.target.value;
 
-    return (
-      item.student_name?.toLowerCase().includes(search) ||
-      item.studentId?.toLowerCase().includes(search) ||
-      item.department?.toLowerCase().includes(search) ||
-      item.email?.toLowerCase().includes(search)
+    setSearchTerm(value);
+    fetchStudents(value);
+  };
+
+  // Create form input
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value
+    }));
+  };
+
+  // Reset create form
+  const resetForm = () => {
+    setFormData({
+      student_name: "",
+      studentId: "",
+      department: "",
+      gender: "",
+      studentType: "",
+      email: "",
+      phone: "",
+      password: ""
+    });
+
+    setFormError("");
+  };
+
+  // Create student
+  const handleCreateStudent = async (e) => {
+    e.preventDefault();
+
+    setCreating(true);
+    setFormError("");
+    setSuccessMessage("");
+
+    try {
+      const response = await api.post("/student", formData);
+
+      setSuccessMessage(
+        response.data.message ||
+        "Student created successfully!"
+      );
+
+      resetForm();
+      setShowCreateForm(false);
+
+      await fetchStudents(searchTerm);
+    } catch (err) {
+      console.error("Create student error:", err);
+
+      setFormError(
+        err.response?.data?.message ||
+        "Unable to create student."
+      );
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  // Open Edit Form
+  const handleEditClick = (item) => {
+    setEditingStudentId(item._id);
+
+    setEditData({
+      student_name: item.student_name || "",
+      email: item.email || "",
+      phone: item.phone || "",
+      department: item.department || "",
+      gender: item.gender || ""
+    });
+
+    setShowEditForm(true);
+    setShowCreateForm(false);
+
+    setFormError("");
+    setSuccessMessage("");
+  };
+
+  // Edit form input change
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+
+    setEditData((previous) => ({
+      ...previous,
+      [name]: value
+    }));
+  };
+
+  // Update Student
+  const handleUpdateStudent = async (e) => {
+    e.preventDefault();
+
+    if (!editingStudentId) {
+      setFormError("Student ID is missing.");
+      return;
+    }
+
+    setUpdating(true);
+    setFormError("");
+    setSuccessMessage("");
+
+    try {
+      const response = await api.put(
+        `/student/${editingStudentId}`,
+        editData
+      );
+
+      setSuccessMessage(
+        response.data.message ||
+        "Student updated successfully!"
+      );
+
+      setShowEditForm(false);
+      setEditingStudentId(null);
+
+      await fetchStudents(searchTerm);
+    } catch (err) {
+      console.error("Update student error:", err);
+
+      setFormError(
+        err.response?.data?.message ||
+        "Unable to update student."
+      );
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  // Deactivate Student
+  const handleDeactivateStudent = async (studentId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to deactivate this student?"
     );
-  });
+
+    if (!confirmed) return;
+
+    setFormError("");
+    setSuccessMessage("");
+
+    try {
+      const response = await api.delete(
+        `/student/${studentId}`
+      );
+
+      setSuccessMessage(
+        response.data.message ||
+        "Student deactivated successfully."
+      );
+
+      await fetchStudents(searchTerm);
+    } catch (err) {
+      console.error("Deactivate error:", err);
+
+      setFormError(
+        err.response?.data?.message ||
+        "Failed to deactivate student."
+      );
+    }
+  };
+
+  // Reactivate Student
+  const handleReactivateStudent = async (studentId) => {
+    setFormError("");
+    setSuccessMessage("");
+
+    try {
+      const response = await api.patch(
+        `/student/${studentId}/reactivate`
+      );
+
+      setSuccessMessage(
+        response.data.message ||
+        "Student reactivated successfully."
+      );
+
+      await fetchStudents(searchTerm);
+    } catch (err) {
+      console.error("Reactivate error:", err);
+
+      setFormError(
+        err.response?.data?.message ||
+        "Failed to reactivate student."
+      );
+    }
+  };
+
+  // Close edit form
+  const closeEditForm = () => {
+    setShowEditForm(false);
+    setEditingStudentId(null);
+
+    setEditData({
+      student_name: "",
+      email: "",
+      phone: "",
+      department: "",
+      gender: ""
+    });
+
+    setFormError("");
+  };
+
+  const filteredStudents = students;
 
   // Student profile details
   const profileDetails = student
     ? [
-        {
-          label: "Student Name",
-          value: student.student_name,
-          icon: User
-        },
-        {
-          label: "Student ID",
-          value: student.studentId,
-          icon: IdCard
-        },
-        {
-          label: "Department",
-          value: student.department,
-          icon: Building2
-        },
-        {
-          label: "Student Type",
-          value: student.studentType,
-          icon: GraduationCap
-        },
-        {
-          label: "Gender",
-          value: student.gender,
-          icon: UserRound
-        },
-        {
-          label: "Email",
-          value: student.email,
-          icon: Mail
-        },
-        {
-          label: "Phone",
-          value: student.phone,
-          icon: Phone
-        }
+        { label: "Student Name", value: student.student_name, icon: User },
+        { label: "Student ID", value: student.studentId, icon: IdCard },
+        { label: "Department", value: student.department, icon: Building2 },
+        { label: "Student Type", value: student.studentType, icon: GraduationCap },
+        { label: "Gender", value: student.gender, icon: UserRound },
+        { label: "Email", value: student.email, icon: Mail },
+        { label: "Phone", value: student.phone, icon: Phone }
       ]
     : [];
 
@@ -180,7 +389,7 @@ console.log("CURRENT ROLE:", role);
   const stats = [
     {
       title: "Total Students",
-      value: loading ? "..." : students.length,
+      value: students.length,
       description: "Registered students",
       icon: Users,
       color: "blue"
@@ -229,79 +438,119 @@ console.log("CURRENT ROLE:", role);
 
         <nav className="side-nav">
 
-          <a href="#overview" className="nav-link active">
+          <button
+            type="button"
+            className="nav-link"
+            onClick={() => scrollToSection("overview")}
+          >
             <LayoutDashboard size={19} />
             Overview
-          </a>
+          </button>
 
           {role === "admin" && (
             <>
-              <a href="#students" className="nav-link">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("students")}
+              >
                 <Users size={19} />
                 Students
-              </a>
+              </button>
 
-              <a href="#courses" className="nav-link">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("courses")}
+              >
                 <BookOpen size={19} />
                 Courses
-              </a>
+              </button>
 
-              <a href="#teachers" className="nav-link">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("teachers")}
+              >
                 <GraduationCap size={19} />
                 Teachers
-              </a>
+              </button>
 
-              <a href="#registrations" className="nav-link">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("registrations")}
+              >
                 <ClipboardList size={19} />
                 Registrations
-              </a>
+              </button>
 
-              <a href="#payments" className="nav-link">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("payments")}
+              >
                 <CreditCard size={19} />
                 Payments
-              </a>
+              </button>
             </>
           )}
 
           {role === "student" && (
             <>
-              <a href="#my-profile" className="nav-link">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("my-profile")}
+              >
                 <UserRound size={19} />
                 My Profile
-              </a>
+              </button>
 
-              <a href="#my-courses" className="nav-link">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("my-courses")}
+              >
                 <BookOpen size={19} />
                 My Courses
-              </a>
+              </button>
 
-              <a href="#my-registrations" className="nav-link">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("my-registrations")}
+              >
                 <ClipboardList size={19} />
                 My Registrations
-              </a>
+              </button>
 
-              <a href="#my-payments" className="nav-link">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("my-payments")}
+              >
                 <CreditCard size={19} />
                 My Payments
-              </a>
+              </button>
             </>
           )}
 
-          <a href="#notifications" className="nav-link">
+          <button
+            type="button"
+            className="nav-link"
+            onClick={() => scrollToSection("notifications")}
+          >
             <Bell size={19} />
             Notifications
-          </a>
+          </button>
 
         </nav>
 
         <div className="sidebar-bottom">
 
-          <a href="#settings" className="nav-link">
-            <Settings size={19} />
-            Settings
-          </a>
-
           <button
+            type="button"
             className="logout-btn"
             onClick={handleLogout}
           >
@@ -323,14 +572,6 @@ console.log("CURRENT ROLE:", role);
         <header className="topbar">
 
           <div className="topbar-left">
-
-            <button
-              className="mobile-menu"
-              aria-label="Menu"
-            >
-              <Menu size={22} />
-            </button>
-
             <div>
               <h1>
                 {role === "admin"
@@ -342,7 +583,6 @@ console.log("CURRENT ROLE:", role);
                 Welcome back! Manage your university activities.
               </p>
             </div>
-
           </div>
 
           <div className="topbar-right">
@@ -353,46 +593,39 @@ console.log("CURRENT ROLE:", role);
 
                 <input
                   type="text"
-                  placeholder="Search students..."
+                  placeholder="Search by name, ID, email or department..."
                   value={searchTerm}
-                  onChange={(e) =>
-                    setSearchTerm(e.target.value)
-                  }
+                  onChange={handleSearch}
                 />
               </div>
             )}
 
             <button
+              type="button"
               className="notification-btn"
               aria-label="Notifications"
+              onClick={() => scrollToSection("notifications")}
             >
               <Bell size={20} />
               <span></span>
             </button>
 
             <div className="profile">
-
               <div className="profile-avatar">
                 <UserRound size={21} />
               </div>
 
               <div className="profile-info">
-                <strong>
-                  {currentUser?.name || "User"}
-                </strong>
-
+                <strong>{currentUser?.name || "User"}</strong>
                 <span>{role || "Unknown Role"}</span>
               </div>
-
             </div>
 
           </div>
-
         </header>
 
         {/* WELCOME BANNER */}
         <section className="welcome-banner">
-
           <div>
             <span className="welcome-tag">
               DMU UNIVERSITY PORTAL
@@ -410,13 +643,38 @@ console.log("CURRENT ROLE:", role);
           </div>
 
           <div className="welcome-art">
-            <GraduationCap
-              size={88}
-              strokeWidth={1.2}
-            />
+            <GraduationCap size={88} strokeWidth={1.2} />
           </div>
-
         </section>
+
+        {/* SUCCESS MESSAGE */}
+        {successMessage && (
+          <div className="success-message">
+            {successMessage}
+
+            <button
+              type="button"
+              onClick={() => setSuccessMessage("")}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
+        {/* FORM ERROR MESSAGE */}
+        {formError && !showCreateForm && !showEditForm && (
+          <div className="error-state">
+            <AlertCircle size={20} />
+            <p>{formError}</p>
+
+            <button
+              type="button"
+              onClick={() => setFormError("")}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
 
         {/* LOADING */}
         {loading && (
@@ -433,10 +691,11 @@ console.log("CURRENT ROLE:", role);
             <p>{error}</p>
 
             <button
-              onClick={
+              type="button"
+              onClick={() =>
                 role === "admin"
-                  ? fetchStudents
-                  : fetchStudent
+                  ? fetchStudents(searchTerm)
+                  : fetchStudent()
               }
             >
               Try Again
@@ -447,16 +706,15 @@ console.log("CURRENT ROLE:", role);
         {/* ADMIN DASHBOARD */}
         {!loading && !error && role === "admin" && (
           <>
+
+            {/* STATISTICS */}
             <section className="stats-grid">
 
               {stats.map((item) => {
                 const Icon = item.icon;
 
                 return (
-                  <article
-                    className="stat-card"
-                    key={item.title}
-                  >
+                  <article className="stat-card" key={item.title}>
                     <div className={`stat-icon ${item.color}`}>
                       <Icon size={23} />
                     </div>
@@ -476,6 +734,7 @@ console.log("CURRENT ROLE:", role);
 
             </section>
 
+            {/* STUDENT MANAGEMENT */}
             <section className="content-grid">
 
               <div
@@ -484,30 +743,332 @@ console.log("CURRENT ROLE:", role);
               >
 
                 <div className="panel-heading">
-
                   <div>
                     <h3>Registered Students</h3>
-                    <p>Student records from database</p>
+                    <p>
+                      {searchTerm
+                        ? `Search results for "${searchTerm}"`
+                        : "Student records from database"}
+                    </p>
                   </div>
 
-                  <button
-                    className="view-all"
-                    onClick={fetchStudents}
-                    disabled={loading}
-                  >
-                    <RefreshCw size={13} />
-                    Refresh
-                  </button>
+                  <div className="student-actions">
 
+                    <button
+                      type="button"
+                      className="view-all"
+                      onClick={() => {
+                        setShowCreateForm(true);
+                        setShowEditForm(false);
+                        setFormError("");
+                        setSuccessMessage("");
+                      }}
+                    >
+                      <Plus size={15} />
+                      Add Student
+                    </button>
+
+                    <button
+                      type="button"
+                      className="view-all"
+                      onClick={() => fetchStudents(searchTerm)}
+                      disabled={loading}
+                    >
+                      <RefreshCw size={13} />
+                      Refresh
+                    </button>
+
+                  </div>
                 </div>
 
+                {/* CREATE STUDENT FORM */}
+                {showCreateForm && (
+                  <div className="create-student-form">
+
+                    <div className="panel-heading">
+                      <div>
+                        <h3>Create Student Account</h3>
+                        <p>Enter the student's information</p>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="view-all"
+                        onClick={() => {
+                          setShowCreateForm(false);
+                          resetForm();
+                        }}
+                      >
+                        <X size={17} />
+                        Close
+                      </button>
+                    </div>
+
+                    {formError && (
+                      <div className="error-state">
+                        <AlertCircle size={18} />
+                        <p>{formError}</p>
+                      </div>
+                    )}
+
+                    <form onSubmit={handleCreateStudent}>
+
+                      <div className="form-grid">
+
+                        <div className="form-group">
+                          <label>Student Name</label>
+                          <input
+                            type="text"
+                            name="student_name"
+                            value={formData.student_name}
+                            onChange={handleFormChange}
+                            placeholder="Enter student name"
+                            required
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Student ID</label>
+                          <input
+                            type="text"
+                            name="studentId"
+                            value={formData.studentId}
+                            onChange={handleFormChange}
+                            placeholder="Example: DMU31"
+                            required
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Email</label>
+                          <input
+                            type="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleFormChange}
+                            placeholder="student@example.com"
+                            required
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Phone</label>
+                          <input
+                            type="tel"
+                            name="phone"
+                            value={formData.phone}
+                            onChange={handleFormChange}
+                            placeholder="Enter phone number"
+                            required
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Department</label>
+                          <input
+                            type="text"
+                            name="department"
+                            value={formData.department}
+                            onChange={handleFormChange}
+                            placeholder="Example: Computer Science"
+                            required
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Gender</label>
+                          <select
+                            name="gender"
+                            value={formData.gender}
+                            onChange={handleFormChange}
+                            required
+                          >
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                          </select>
+                        </div>
+
+                        <div className="form-group">
+                          <label>Student Type</label>
+                          <select
+                            name="studentType"
+                            value={formData.studentType}
+                            onChange={handleFormChange}
+                            required
+                          >
+                            <option value="">Select student type</option>
+                            <option value="Regular">Regular</option>
+                            <option value="Extension">Extension</option>
+                            <option value="Distance">Distance</option>
+                          </select>
+                        </div>
+
+                        <div className="form-group">
+                          <label>Temporary Password</label>
+                          <input
+                            type="password"
+                            name="password"
+                            value={formData.password}
+                            onChange={handleFormChange}
+                            placeholder="Minimum 6 characters"
+                            minLength={6}
+                            required
+                          />
+                        </div>
+
+                      </div>
+
+                      <div className="form-actions">
+
+                        <button
+                          type="button"
+                          className="view-all"
+                          onClick={resetForm}
+                          disabled={creating}
+                        >
+                          Clear
+                        </button>
+
+                        <button
+                          type="submit"
+                          className="view-all"
+                          disabled={creating}
+                        >
+                          {creating ? "Creating..." : "Create Student"}
+                        </button>
+
+                      </div>
+
+                    </form>
+                  </div>
+                )}
+
+                {/* EDIT STUDENT FORM */}
+                {showEditForm && (
+                  <div className="create-student-form">
+
+                    <div className="panel-heading">
+                      <div>
+                        <h3>Edit Student Information</h3>
+                        <p>Update the selected student's details</p>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="view-all"
+                        onClick={closeEditForm}
+                      >
+                        <X size={17} />
+                        Close
+                      </button>
+                    </div>
+
+                    {formError && (
+                      <div className="error-state">
+                        <AlertCircle size={18} />
+                        <p>{formError}</p>
+                      </div>
+                    )}
+
+                    <form onSubmit={handleUpdateStudent}>
+
+                      <div className="form-grid">
+
+                        <div className="form-group">
+                          <label>Student Name</label>
+                          <input
+                            type="text"
+                            name="student_name"
+                            value={editData.student_name}
+                            onChange={handleEditChange}
+                            required
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Email</label>
+                          <input
+                            type="email"
+                            name="email"
+                            value={editData.email}
+                            onChange={handleEditChange}
+                            required
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Phone</label>
+                          <input
+                            type="tel"
+                            name="phone"
+                            value={editData.phone}
+                            onChange={handleEditChange}
+                            required
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Department</label>
+                          <input
+                            type="text"
+                            name="department"
+                            value={editData.department}
+                            onChange={handleEditChange}
+                            required
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label>Gender</label>
+                          <select
+                            name="gender"
+                            value={editData.gender}
+                            onChange={handleEditChange}
+                            required
+                          >
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                          </select>
+                        </div>
+
+                      </div>
+
+                      <div className="form-actions">
+
+                        <button
+                          type="button"
+                          className="view-all"
+                          onClick={closeEditForm}
+                          disabled={updating}
+                        >
+                          Cancel
+                        </button>
+
+                        <button
+                          type="submit"
+                          className="view-all"
+                          disabled={updating}
+                        >
+                          {updating ? "Updating..." : "Save Changes"}
+                        </button>
+
+                      </div>
+
+                    </form>
+                  </div>
+                )}
+
+                {/* STUDENTS TABLE */}
                 {filteredStudents.length === 0 ? (
                   <div className="empty-state">
                     <Users size={28} />
+
                     <p>
-                      {students.length === 0
-                        ? "No students found."
-                        : "No matching students found."}
+                      {searchTerm
+                        ? "No matching students found."
+                        : "No students found."}
                     </p>
                   </div>
                 ) : (
@@ -520,31 +1081,81 @@ console.log("CURRENT ROLE:", role);
                           <th>Student Name</th>
                           <th>Department</th>
                           <th>Email</th>
+                          <th>Status</th>
+                          <th>Actions</th>
                         </tr>
                       </thead>
 
                       <tbody>
-                        {filteredStudents
-                          .slice(0, 10)
-                          .map((item) => (
-                            <tr key={item._id}>
-                              <td>
-                                {item.studentId || "N/A"}
-                              </td>
+                        {filteredStudents.slice(0, 10).map((item) => (
+                          <tr key={item._id}>
+                            <td>{item.studentId || "N/A"}</td>
 
-                              <td className="student-name">
-                                {item.student_name || "N/A"}
-                              </td>
+                            <td className="student-name">
+                              {item.student_name || "N/A"}
+                            </td>
 
-                              <td>
-                                {item.department || "N/A"}
-                              </td>
+                            <td>{item.department || "N/A"}</td>
+                            <td>{item.email || "N/A"}</td>
 
-                              <td>
-                                {item.email || "N/A"}
-                              </td>
-                            </tr>
-                          ))}
+                            <td>
+                              <span
+                                className={
+                                  item.status === "inactive"
+                                    ? "status-inactive"
+                                    : "status-active"
+                                }
+                              >
+                                {item.status || "active"}
+                              </span>
+                            </td>
+
+                            <td>
+                              <div className="student-actions">
+
+                                <button
+                                  type="button"
+                                  className="view-all"
+                                  onClick={() => handleEditClick(item)}
+                                  disabled={item.status === "inactive"}
+                                  title={
+                                    item.status === "inactive"
+                                      ? "Reactivate this student before editing"
+                                      : "Edit student"
+                                  }
+                                >
+                                  <Edit size={14} />
+                                  Edit
+                                </button>
+
+                                {item.status !== "inactive" ? (
+                                  <button
+                                    type="button"
+                                    className="view-all"
+                                    onClick={() =>
+                                      handleDeactivateStudent(item._id)
+                                    }
+                                  >
+                                    <UserX size={14} />
+                                    Deactivate
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="view-all"
+                                    onClick={() =>
+                                      handleReactivateStudent(item._id)
+                                    }
+                                  >
+                                    <UserCheck size={14} />
+                                    Reactivate
+                                  </button>
+                                )}
+
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
 
@@ -553,6 +1164,7 @@ console.log("CURRENT ROLE:", role);
 
               </div>
 
+              {/* QUICK OVERVIEW */}
               <div className="panel activity-panel">
 
                 <div className="panel-heading">
@@ -561,10 +1173,7 @@ console.log("CURRENT ROLE:", role);
                     <p>University management</p>
                   </div>
 
-                  <TrendingUp
-                    size={21}
-                    className="activity-icon"
-                  />
+                  <TrendingUp size={21} className="activity-icon" />
                 </div>
 
                 <div className="activity-item">
@@ -614,15 +1223,19 @@ console.log("CURRENT ROLE:", role);
               </div>
 
             </section>
+
+            {/* COURSE MANAGEMENT */}
+            <CourseManagement />
+            {/* TEACHER MANAGEMENT */}
+<TeacherManagement />
+<OfferingManagement />
+
           </>
         )}
 
         {/* STUDENT DASHBOARD */}
         {!loading && !error && role === "student" && (
-          <section
-            className="content-grid"
-            id="my-profile"
-          >
+          <section className="content-grid" id="my-profile">
 
             <div className="panel registration-panel">
 
@@ -633,8 +1246,10 @@ console.log("CURRENT ROLE:", role);
                 </div>
 
                 <button
+                  type="button"
                   className="view-all"
                   onClick={fetchStudent}
+                  disabled={loading}
                 >
                   <RefreshCw size={13} />
                   Refresh
@@ -648,10 +1263,7 @@ console.log("CURRENT ROLE:", role);
                     const Icon = item.icon;
 
                     return (
-                      <div
-                        className="activity-item"
-                        key={item.label}
-                      >
+                      <div className="activity-item" key={item.label}>
                         <div className="activity-symbol blue">
                           <Icon size={18} />
                         </div>
@@ -674,6 +1286,7 @@ console.log("CURRENT ROLE:", role);
 
             </div>
 
+            {/* STUDENT SERVICES */}
             <div className="panel activity-panel">
 
               <div className="panel-heading">
@@ -682,13 +1295,10 @@ console.log("CURRENT ROLE:", role);
                   <p>Student services</p>
                 </div>
 
-                <GraduationCap
-                  size={21}
-                  className="activity-icon"
-                />
+                <GraduationCap size={21} className="activity-icon" />
               </div>
 
-              <div className="activity-item">
+              <div className="activity-item" id="my-courses">
                 <div className="activity-symbol blue">
                   <BookOpen size={18} />
                 </div>
@@ -699,7 +1309,7 @@ console.log("CURRENT ROLE:", role);
                 </div>
               </div>
 
-              <div className="activity-item">
+              <div className="activity-item" id="my-registrations">
                 <div className="activity-symbol purple">
                   <ClipboardList size={18} />
                 </div>
@@ -710,7 +1320,7 @@ console.log("CURRENT ROLE:", role);
                 </div>
               </div>
 
-              <div className="activity-item">
+              <div className="activity-item" id="my-payments">
                 <div className="activity-symbol green">
                   <CreditCard size={18} />
                 </div>
@@ -721,7 +1331,7 @@ console.log("CURRENT ROLE:", role);
                 </div>
               </div>
 
-              <div className="activity-item">
+              <div className="activity-item" id="notifications">
                 <div className="activity-symbol orange">
                   <Bell size={18} />
                 </div>

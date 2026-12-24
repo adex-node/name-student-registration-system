@@ -9,6 +9,11 @@ const  courseOfferingSchema=new mongoose.Schema({
       
 
     },
+    teacher: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Teacher",
+    required: false
+},
     semester:{
         type:String,
         required:true

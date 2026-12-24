@@ -46,6 +46,11 @@ const studentSchema = new mongoose.Schema({
     required: true,
     match: [/^(09|07)\d{8}$/, "Invalid phone number"]
   },
+  status: {
+  type: String,
+  enum: ["active", "inactive"],
+  default: "active"
+},
   
 }, { timestamps: true });
 
