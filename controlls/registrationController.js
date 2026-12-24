@@ -348,14 +348,48 @@ const getMyCourseStudents = async (req, res, next) => {
         next(error);
     }
 };
+const getMyRegistrations = async (req, res, next) => {
+  try {
+    const student = await Student.findOne({
+      user: req.user.id
+    });
 
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found"
+      });
+    }
+
+    const registrations = await CourseRegistration.find({
+      student: student._id
+    })
+      .populate({
+        path: "courseOffering",
+        populate: {
+          path: "course"
+        }
+      })
+      .sort({ registeredAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: registrations.length,
+      registrations
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
 export {
     registerCourse,
     getAllRegistration,
     getRegisterCourseById,
     updateRegistration,
     deleteRegistration,
-    getMyCourseStudents
+    getMyCourseStudents,
+    getMyRegistrations 
     
     
 };

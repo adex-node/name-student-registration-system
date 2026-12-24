@@ -2,7 +2,7 @@ import express from "express";
 const router=express.Router();
 
 import { registerCourse,getAllRegistration, getRegisterCourseById, updateRegistration ,deleteRegistration,
-   getMyCourseStudents
+   getMyCourseStudents,getMyRegistrations
 } 
 from "../controlls/registrationController.js";
 
@@ -12,6 +12,7 @@ import adminMiddleware from "../middleware/adminMiddleware.js";
 
 
 router.post("/", authMiddleware,registerCourse);
+router.get("/my", authMiddleware, getMyRegistrations);
 router.get(
   "/register",
   authMiddleware,

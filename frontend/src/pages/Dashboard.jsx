@@ -1,3 +1,4 @@
+
 import OfferingManagement from "./admin/OfferingManagement";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -40,6 +41,14 @@ function Dashboard() {
   // Main states
   const [students, setStudents] = useState([]);
   const [student, setStudent] = useState(null);
+
+  // Course registration states
+  const [offerings, setOfferings] = useState([]);
+  const [myRegistrations, setMyRegistrations] = useState([]);
+  const [registrationLoading, setRegistrationLoading] = useState(false);
+  const [registeringId, setRegisteringId] = useState(null);
+  const [registrationError, setRegistrationError] = useState("");
+  const [registrationSuccess, setRegistrationSuccess] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -149,12 +158,71 @@ function Dashboard() {
     }
   };
 
+  // Student: Fetch available offerings and own registrations
+  const fetchStudentRegistrationData = async () => {
+    try {
+      setRegistrationLoading(true);
+      setRegistrationError("");
+
+      const [offeringsResponse, registrationsResponse] =
+        await Promise.all([
+          api.get("/offerings"),
+          api.get("/registration/my")
+        ]);
+
+      setOfferings(offeringsResponse.data.offerings || []);
+
+      setMyRegistrations(
+        registrationsResponse.data.registrations || []
+      );
+    } catch (err) {
+      console.error("Registration data error:", err);
+
+      setRegistrationError(
+        err.response?.data?.message ||
+        "Unable to load course registration data."
+      );
+    } finally {
+      setRegistrationLoading(false);
+    }
+  };
+
+  // Student: Register for a course
+  const handleRegisterCourse = async (offeringId) => {
+    try {
+      setRegisteringId(offeringId);
+      setRegistrationError("");
+      setRegistrationSuccess("");
+
+      const response = await api.post("/registration", {
+        courseOfferingId: offeringId
+      });
+
+      setRegistrationSuccess(
+        response.data.message ||
+        "Course registration submitted successfully."
+      );
+
+      await fetchStudentRegistrationData();
+    } catch (err) {
+      console.error("Course registration error:", err);
+
+      setRegistrationError(
+        err.response?.data?.message ||
+        "Unable to register for this course."
+      );
+    } finally {
+      setRegisteringId(null);
+    }
+  };
+
   // Initial data loading
   useEffect(() => {
     if (role === "admin") {
       fetchStudents();
     } else if (role === "student") {
       fetchStudent();
+      fetchStudentRegistrationData();
     } else {
       setError("Your account role is not authorized.");
       setLoading(false);
@@ -513,7 +581,7 @@ function Dashboard() {
                 onClick={() => scrollToSection("my-courses")}
               >
                 <BookOpen size={19} />
-                My Courses
+                Available Courses
               </button>
 
               <button
@@ -1226,125 +1294,370 @@ function Dashboard() {
 
             {/* COURSE MANAGEMENT */}
             <CourseManagement />
+
             {/* TEACHER MANAGEMENT */}
-<TeacherManagement />
-<OfferingManagement />
+            <TeacherManagement />
+
+            {/* OFFERING MANAGEMENT */}
+            <OfferingManagement />
 
           </>
         )}
 
         {/* STUDENT DASHBOARD */}
         {!loading && !error && role === "student" && (
-          <section className="content-grid" id="my-profile">
+          <>
+            {/* STUDENT PROFILE */}
+            <section className="content-grid" id="my-profile">
 
-            <div className="panel registration-panel">
+              <div className="panel registration-panel">
+
+                <div className="panel-heading">
+                  <div>
+                    <h3>My Student Profile</h3>
+                    <p>Your personal academic information</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="view-all"
+                    onClick={fetchStudent}
+                    disabled={loading}
+                  >
+                    <RefreshCw size={13} />
+                    Refresh
+                  </button>
+                </div>
+
+                {student ? (
+                  <div className="profile-details">
+
+                    {profileDetails.map((item) => {
+                      const Icon = item.icon;
+
+                      return (
+                        <div className="activity-item" key={item.label}>
+                          <div className="activity-symbol blue">
+                            <Icon size={18} />
+                          </div>
+
+                          <div>
+                            <strong>{item.label}</strong>
+                            <span>{item.value || "Not provided"}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    <UserRound size={28} />
+                    <p>Student profile not found.</p>
+                  </div>
+                )}
+
+              </div>
+
+              {/* STUDENT SERVICES */}
+              <div className="panel activity-panel">
+
+                <div className="panel-heading">
+                  <div>
+                    <h3>My Academic Portal</h3>
+                    <p>Student services</p>
+                  </div>
+
+                  <GraduationCap size={21} className="activity-icon" />
+                </div>
+
+                <div className="activity-item">
+                  <div className="activity-symbol blue">
+                    <BookOpen size={18} />
+                  </div>
+
+                  <div>
+                    <strong>Available Courses</strong>
+                    <span>Browse and register for courses</span>
+                  </div>
+                </div>
+
+                <div className="activity-item">
+                  <div className="activity-symbol purple">
+                    <ClipboardList size={18} />
+                  </div>
+
+                  <div>
+                    <strong>My Registrations</strong>
+                    <span>Check your registration status</span>
+                  </div>
+                </div>
+
+                <div className="activity-item" id="my-payments">
+                  <div className="activity-symbol green">
+                    <CreditCard size={18} />
+                  </div>
+
+                  <div>
+                    <strong>My Payments</strong>
+                    <span>View payment information</span>
+                  </div>
+                </div>
+
+                <div className="activity-item" id="notifications">
+                  <div className="activity-symbol orange">
+                    <Bell size={18} />
+                  </div>
+
+                  <div>
+                    <strong>Notifications</strong>
+                    <span>Check university announcements</span>
+                  </div>
+                </div>
+
+              </div>
+
+            </section>
+
+            {/* AVAILABLE COURSE OFFERINGS */}
+            <section className="panel registration-panel" id="my-courses">
 
               <div className="panel-heading">
                 <div>
-                  <h3>My Student Profile</h3>
-                  <p>Your personal academic information</p>
+                  <h3>Available Course Offerings</h3>
+                  <p>Choose a course from your department</p>
                 </div>
 
                 <button
                   type="button"
                   className="view-all"
-                  onClick={fetchStudent}
-                  disabled={loading}
+                  onClick={fetchStudentRegistrationData}
+                  disabled={registrationLoading}
                 >
-                  <RefreshCw size={13} />
+                  <RefreshCw size={14} />
                   Refresh
                 </button>
               </div>
 
-              {student ? (
-                <div className="profile-details">
-
-                  {profileDetails.map((item) => {
-                    const Icon = item.icon;
-
-                    return (
-                      <div className="activity-item" key={item.label}>
-                        <div className="activity-symbol blue">
-                          <Icon size={18} />
-                        </div>
-
-                        <div>
-                          <strong>{item.label}</strong>
-                          <span>{item.value || "Not provided"}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                </div>
-              ) : (
-                <div className="empty-state">
-                  <UserRound size={28} />
-                  <p>Student profile not found.</p>
+              {registrationSuccess && (
+                <div className="success-message">
+                  {registrationSuccess}
+                  <button
+                    type="button"
+                    onClick={() => setRegistrationSuccess("")}
+                  >
+                    <X size={15} />
+                  </button>
                 </div>
               )}
 
-            </div>
+              {registrationError && (
+                <div className="error-state">
+                  <AlertCircle size={18} />
+                  <p>{registrationError}</p>
+                </div>
+              )}
 
-            {/* STUDENT SERVICES */}
-            <div className="panel activity-panel">
+              {registrationLoading ? (
+                <div className="empty-state">
+                  <RefreshCw size={22} />
+                  <p>Loading course offerings...</p>
+                </div>
+              ) : offerings.length === 0 ? (
+                <div className="empty-state">
+                  <BookOpen size={25} />
+                  <p>No course offerings available.</p>
+                </div>
+              ) : (
+                <div className="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Course</th>
+                        <th>Department</th>
+                        <th>Teacher</th>
+                        <th>Semester</th>
+                        <th>Academic Year</th>
+                        <th>Capacity</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {offerings.map((offering) => {
+                        const course = offering.course || {};
+
+                        const alreadyRegistered = myRegistrations.some(
+                          (registration) =>
+                            String(registration.courseOffering?._id) ===
+                            String(offering._id)
+                        );
+
+                        const sameDepartment =
+                          student?.department?.trim().toLowerCase() ===
+                          course.department?.trim().toLowerCase();
+
+                        const courseName =
+                          course.courseName ||
+                          course.name ||
+                          course.title ||
+                          course.courseCode ||
+                          "Course";
+
+                        return (
+                          <tr key={offering._id}>
+                            <td>
+                              <strong>{courseName}</strong>
+                            </td>
+
+                            <td>{course.department || "N/A"}</td>
+
+                            <td>
+                              {offering.teacher?.user?.name || "Not assigned"}
+                            </td>
+
+                            <td>{offering.semester || "N/A"}</td>
+
+                            <td>{offering.academicYear || "N/A"}</td>
+
+                            <td>
+                              {offering.enrolledCount ?? 0} / {offering.capacity ?? "N/A"}
+                            </td>
+
+                            <td>
+                              {alreadyRegistered ? (
+                                <span className="status-active">
+                                  Registered
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="view-all"
+                                  disabled={
+                                    registeringId === offering._id ||
+                                    !sameDepartment
+                                  }
+                                  onClick={() =>
+                                    handleRegisterCourse(offering._id)
+                                  }
+                                >
+                                  {registeringId === offering._id
+                                    ? "Registering..."
+                                    : sameDepartment
+                                      ? "Register"
+                                      : "Not Your Department"}
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+            </section>
+
+            {/* MY REGISTRATIONS */}
+            <section
+              className="panel registration-panel"
+              id="my-registrations"
+            >
 
               <div className="panel-heading">
                 <div>
-                  <h3>My Academic Portal</h3>
-                  <p>Student services</p>
+                  <h3>My Course Registrations</h3>
+                  <p>Track your course registration status</p>
                 </div>
 
-                <GraduationCap size={21} className="activity-icon" />
+                <button
+                  type="button"
+                  className="view-all"
+                  onClick={fetchStudentRegistrationData}
+                  disabled={registrationLoading}
+                >
+                  <RefreshCw size={14} />
+                  Refresh
+                </button>
               </div>
 
-              <div className="activity-item" id="my-courses">
-                <div className="activity-symbol blue">
-                  <BookOpen size={18} />
+              {registrationError && (
+                <div className="error-state">
+                  <AlertCircle size={18} />
+                  <p>{registrationError}</p>
                 </div>
+              )}
 
-                <div>
-                  <strong>My Courses</strong>
-                  <span>View your registered courses</span>
+              {registrationLoading ? (
+                <div className="empty-state">
+                  <RefreshCw size={22} />
+                  <p>Loading your registrations...</p>
                 </div>
-              </div>
-
-              <div className="activity-item" id="my-registrations">
-                <div className="activity-symbol purple">
-                  <ClipboardList size={18} />
+              ) : myRegistrations.length === 0 ? (
+                <div className="empty-state">
+                  <ClipboardList size={25} />
+                  <p>You have not registered for any courses yet.</p>
                 </div>
+              ) : (
+                <div className="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Course</th>
+                        <th>Semester</th>
+                        <th>Academic Year</th>
+                        <th>Registered Date</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
 
-                <div>
-                  <strong>My Registrations</strong>
-                  <span>Check registration status</span>
+                    <tbody>
+                      {myRegistrations.map((registration) => {
+                        const offering = registration.courseOffering || {};
+                        const course = offering.course || {};
+
+                        const courseName =
+                          course.courseName ||
+                          course.name ||
+                          course.title ||
+                          course.courseCode ||
+                          "Course";
+
+                        return (
+                          <tr key={registration._id}>
+                            <td>{courseName}</td>
+
+                            <td>{offering.semester || "N/A"}</td>
+
+                            <td>{offering.academicYear || "N/A"}</td>
+
+                            <td>
+                              {registration.registeredAt
+                                ? new Date(
+                                    registration.registeredAt
+                                  ).toLocaleDateString()
+                                : "N/A"}
+                            </td>
+
+                            <td>
+                              <span
+                                className={`status-${registration.status}`}
+                              >
+                                {registration.status}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-              </div>
+              )}
 
-              <div className="activity-item" id="my-payments">
-                <div className="activity-symbol green">
-                  <CreditCard size={18} />
-                </div>
+            </section>
 
-                <div>
-                  <strong>My Payments</strong>
-                  <span>View payment information</span>
-                </div>
-              </div>
-
-              <div className="activity-item" id="notifications">
-                <div className="activity-symbol orange">
-                  <Bell size={18} />
-                </div>
-
-                <div>
-                  <strong>Notifications</strong>
-                  <span>Check university announcements</span>
-                </div>
-              </div>
-
-            </div>
-
-          </section>
+          </>
         )}
 
         {/* FOOTER */}
