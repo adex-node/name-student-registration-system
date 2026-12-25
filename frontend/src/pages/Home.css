@@ -3,6 +3,8 @@
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
@@ -16,6 +18,7 @@ html {
   min-height: 100vh;
 }
 
+/* NAVBAR */
 .home-navbar {
   height: 82px;
   padding: 0 7%;
@@ -98,6 +101,7 @@ html {
   cursor: pointer;
 }
 
+/* HERO SECTION */
 .home-hero {
   min-height: 590px;
   padding: 75px 9%;
@@ -105,14 +109,25 @@ html {
   grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
   gap: 50px;
-  background: linear-gradient(120deg, #f2f7ff, #ffffff);
+
+  background:
+    linear-gradient(
+      100deg,
+      rgba(5, 25, 55, 0.91),
+      rgba(5, 25, 55, 0.60)
+    ),
+    url("https://www.dmu.edu.et/wp-content/uploads/elementor/thumbs/3-1-rfbckgiwqspzeu921ykv79h0865j9jdvm1302nc7bk.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   overflow: hidden;
 }
 
 .hero-label,
 .section-heading span,
 .about-content > span {
-  color: #1765b5;
+  color: #a9d1ff;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -121,19 +136,19 @@ html {
 .hero-content h1 {
   font-size: clamp(38px, 5vw, 58px);
   line-height: 1.15;
-  color: #102b55;
+  color: #ffffff;
   margin: 22px 0;
   font-weight: 800;
 }
 
 .hero-content h1 span {
   display: block;
-  color: #1765b5;
+  color: #8fc5ff;
 }
 
 .hero-content > p {
   max-width: 570px;
-  color: #637189;
+  color: #e0eaf7;
   font-size: 16px;
   line-height: 1.9;
 }
@@ -162,22 +177,22 @@ html {
 }
 
 .primary-btn {
-  background: #164b8c;
-  color: white;
+  background: #ffffff;
+  color: #164b8c;
 }
 
 .primary-btn:hover {
-  background: #0d3263;
+  background: #eaf2ff;
   transform: translateY(-2px);
 }
 
 .secondary-btn {
-  border: 1px solid #164b8c;
-  color: #164b8c;
+  border: 1px solid #ffffff;
+  color: #ffffff;
 }
 
 .secondary-btn:hover {
-  background: #eaf2ff;
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .hero-note {
@@ -185,14 +200,15 @@ html {
   align-items: center;
   gap: 10px;
   margin-top: 32px;
-  color: #66758c;
+  color: #e0eaf7;
   font-size: 13px;
 }
 
 .hero-note svg {
-  color: #1765b5;
+  color: #8fc5ff;
 }
 
+/* HERO VISUAL */
 .hero-visual {
   min-height: 370px;
   display: flex;
@@ -205,13 +221,14 @@ html {
   width: 310px;
   height: 310px;
   background: linear-gradient(145deg, #174c8d, #0c2850);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 35px;
   color: white;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 25px 55px rgba(17, 59, 110, 0.2);
+  box-shadow: 0 25px 55px rgba(0, 0, 0, 0.25);
   transform: rotate(-4deg);
 }
 
@@ -241,7 +258,7 @@ html {
   color: #174c8d;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
 }
 
 .floating-one {
@@ -254,6 +271,7 @@ html {
   left: -10px;
 }
 
+/* SERVICES */
 .home-services,
 .home-contact {
   padding: 90px 8%;
@@ -263,6 +281,11 @@ html {
   text-align: center;
   max-width: 650px;
   margin: 0 auto 45px;
+}
+
+.section-heading span,
+.about-content > span {
+  color: #1765b5;
 }
 
 .section-heading h2 {
@@ -325,6 +348,7 @@ html {
   color: #758198;
 }
 
+/* ABOUT */
 .home-about {
   padding: 85px 10%;
   display: grid;
@@ -368,6 +392,7 @@ html {
   font-size: 14px;
 }
 
+/* CONTACT */
 .contact-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -461,6 +486,7 @@ html {
   line-height: 1.6;
 }
 
+/* TABLET */
 @media (max-width: 900px) {
   .home-navbar {
     padding: 0 5%;
@@ -485,6 +511,7 @@ html {
   }
 }
 
+/* MOBILE */
 @media (max-width: 650px) {
   .home-navbar {
     height: 72px;
@@ -519,6 +546,7 @@ html {
   .home-hero {
     grid-template-columns: 1fr;
     padding: 60px 7%;
+    background-position: center;
   }
 
   .hero-content h1 {
