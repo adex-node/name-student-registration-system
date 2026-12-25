@@ -6,46 +6,43 @@ import {
   Navigate
 } from "react-router-dom";
 
+import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
 import Dashboard from "./pages/Dashboard";
 import TeacherDashboard from "./pages/TeacherDashboard";
 
-// Protected Route
 function ProtectedRoute({ children, allowedRoles }) {
   const token = sessionStorage.getItem("token");
 
   let user = null;
 
   try {
-    user = JSON.parse(
-      sessionStorage.getItem("user") || "null"
-    );
+    user = JSON.parse(sessionStorage.getItem("user") || "null");
   } catch {
     sessionStorage.removeItem("user");
   }
 
   if (!token || !user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   const role = user.role?.toLowerCase();
 
   if (!allowedRoles.includes(role)) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   return children;
 }
 
-// Application Routes
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<Home />} />
 
-        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
 
-        {/* Admin and Student Dashboard */}
         <Route
           path="/dashboard"
           element={
@@ -55,7 +52,6 @@ function App() {
           }
         />
 
-        {/* Teacher Dashboard */}
         <Route
           path="/teacher-dashboard"
           element={
@@ -65,11 +61,7 @@ function App() {
           }
         />
 
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
-
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

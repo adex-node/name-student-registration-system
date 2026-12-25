@@ -1,5 +1,7 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
+
 import {
   GraduationCap,
   BookOpen,
@@ -15,44 +17,52 @@ import {
   Phone
 } from "lucide-react";
 
-import { useState } from "react";
 import "./Home.css";
 
 function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // University services - correct order
   const services = [
     {
       icon: <GraduationCap />,
       title: "Student Management",
-      description: "Manage student profiles and academic information."
+      description:
+        "Manage student profiles and academic information."
     },
     {
       icon: <BookOpen />,
       title: "Course Management",
-      description: "Access courses and available course offerings."
+      description:
+        "Access courses and available course offerings."
     },
     {
       icon: <ClipboardList />,
       title: "Course Registration",
-      description: "Register for courses through the student portal."
-    },
-    {
-      icon: <CreditCard />,
-      title: "Payment Management",
-      description: "Submit and track eligible student payments."
+      description:
+        "Register for courses through the student portal."
     },
     {
       icon: <Users />,
       title: "Teacher Management",
-      description: "Manage teacher profiles and academic information."
+      description:
+        "Manage teacher profiles and academic information."
+    },
+    {
+      icon: <CreditCard />,
+      title: "Payment Management",
+      description:
+        "Submit and track eligible student payments."
     },
     {
       icon: <Bell />,
       title: "Notifications",
-      description: "Receive important university announcements."
+      description:
+        "Receive important university announcements."
     }
   ];
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <div className="home-page">
@@ -60,7 +70,7 @@ function Home() {
       {/* NAVBAR */}
       <header className="home-navbar">
 
-        <Link to="/" className="home-brand">
+        <Link to="/" className="home-brand" onClick={closeMenu}>
           <div className="brand-logo">
             <GraduationCap size={30} />
           </div>
@@ -72,35 +82,37 @@ function Home() {
         </Link>
 
         <button
+          type="button"
           className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation"
+          aria-expanded={menuOpen}
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
 
         <nav className={menuOpen ? "home-nav active" : "home-nav"}>
 
-          <a href="#home" onClick={() => setMenuOpen(false)}>
+          <a href="#home" onClick={closeMenu}>
             Home
           </a>
 
-          <a href="#about" onClick={() => setMenuOpen(false)}>
+          <a href="#about" onClick={closeMenu}>
             About
           </a>
 
-          <a href="#services" onClick={() => setMenuOpen(false)}>
+          <a href="#services" onClick={closeMenu}>
             Services
           </a>
 
-          <a href="#contact" onClick={() => setMenuOpen(false)}>
+          <a href="#contact" onClick={closeMenu}>
             Contact
           </a>
 
           <Link
             to="/login"
             className="nav-login"
-            onClick={() => setMenuOpen(false)}
+            onClick={closeMenu}
           >
             Login <ArrowRight size={17} />
           </Link>
@@ -143,6 +155,7 @@ function Home() {
 
           <div className="hero-note">
             <GraduationCap size={20} />
+
             <span>
               Connecting students, teachers and administrators.
             </span>
@@ -192,9 +205,8 @@ function Home() {
 
         <div className="services-grid">
 
-          {services.map((service, index) => (
-
-            <div className="service-card" key={index}>
+          {services.map((service) => (
+            <div className="service-card" key={service.title}>
 
               <div className="service-icon">
                 {service.icon}
@@ -205,7 +217,6 @@ function Home() {
               <p>{service.description}</p>
 
             </div>
-
           ))}
 
         </div>
