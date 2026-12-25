@@ -86,10 +86,15 @@ console.log("Registrations:", allRegistrations);
       });
     }
 
-    const existingGrade = await Grade.findOne({
-      student: student._id,
-      courseOffering: courseOffering._id
-    });
+   console.log("STUDENT ID:", student._id);
+console.log("COURSE OFFERING ID:", offering._id);
+
+const existingGrade = await Grade.findOne({
+  student: student._id,
+  courseOffering: offering._id
+});
+
+console.log("EXISTING GRADE:", existingGrade);
 
     if (existingGrade) {
       return res.status(409).json({

@@ -10,7 +10,7 @@ const greadeSchema = new mongoose.Schema({
 
     courseOffering: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "courseOffering",
+        ref: "CourseOffering",
         required: true
     },
 
