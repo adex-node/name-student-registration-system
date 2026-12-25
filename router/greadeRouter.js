@@ -4,7 +4,9 @@ import express from "express";
 import {
   addGreade,
   getGreade,
-  releaseGrade
+  getAllGrades,
+  releaseGrade,
+  addTeacherGrade
 } from "../controlls/greadeControlls.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -12,7 +14,7 @@ import adminMiddleware from "../middleware/adminMiddleware.js";
 
 const router = express.Router();
 
-// Admin adds a grade
+// Admin adds grade
 router.post(
   "/greade",
   authMiddleware,
@@ -20,19 +22,34 @@ router.post(
   addGreade
 );
 
-// Student views grades
+// Student views released grades
 router.get(
   "/my_grades",
   authMiddleware,
   getGreade
 );
 
-// Admin releases grades
+// Admin views all grades
+router.get(
+  "/all",
+  authMiddleware,
+  adminMiddleware,
+  getAllGrades
+);
+
+// Admin releases grade
 router.patch(
   "/release/:id",
   authMiddleware,
   adminMiddleware,
   releaseGrade
+);
+
+// Teacher adds grade
+router.post(
+  "/teacher/add",
+  authMiddleware,
+  addTeacherGrade
 );
 
 export default router;

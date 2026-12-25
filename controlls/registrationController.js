@@ -92,34 +92,30 @@ const registerCourse = async (req, res, next) => {
 
 
 
+
 const getAllRegistration = async (req, res, next) => {
-    try {
-        const registrations = await CourseRegistration.find()
-            .populate("student", "-password")
-            .populate({
-                path: "courseOffering",
-                populate: {
-                    path: "course"
-                }
-            });
-
-        if (registrations.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "No registrations found"
-            });
+  try {
+    const registrations = await CourseRegistration.find()
+      .populate("student", "-password")
+      .populate({
+        path: "courseOffering",
+        populate: {
+          path: "course"
         }
+      })
+      .sort({ createdAt: -1 });
 
-        return res.status(200).json({
-            success: true,
-            message: "Registrations fetched successfully",
-            registrations
-        });
+    return res.status(200).json({
+      success: true,
+      count: registrations.length,
+      registrations
+    });
 
-    } catch (error) {
-        next(error);
-    }
+  } catch (error) {
+    next(error);
+  }
 };
+
 
 
 
