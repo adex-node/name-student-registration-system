@@ -945,3 +945,66 @@ td {
     min-width: 140px;
   }
 }
+
+.receipt-selected {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: #16804a;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.payment-form small {
+  display: block;
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.payment-form input[type="file"] {
+  width: 100%;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #dce3ef;
+  border-radius: 8px;
+}
+
+.payment-form input:focus,
+.payment-form select:focus {
+  outline: none;
+  border-color: #3568e8;
+}
+
+.submit-payment-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status-approved {
+  color: #15803d;
+  background: #dcfce7;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-pending {
+  color: #a16207;
+  background: #fef3c7;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-rejected {
+  color: #dc2626;
+  background: #fee2e2;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}

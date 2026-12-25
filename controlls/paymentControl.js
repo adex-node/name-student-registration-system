@@ -12,7 +12,10 @@ const createPayment = async (req, res, next) => {
       paymentMethod,
       transactionId
     } = req.body;
-
+console.log("========== PAYMENT DEBUG ==========");
+console.log("REQ.FILE:", req.file);
+console.log("REQ.BODY:", req.body);
+console.log("===================================");
     // Validate required fields
     if (
       !semester ||

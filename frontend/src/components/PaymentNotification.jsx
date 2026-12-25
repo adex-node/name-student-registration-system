@@ -8,8 +8,10 @@ import {
   XCircle,
   Trash2,
   Send,
-  AlertCircle
+  AlertCircle,
+  FileImage
 } from "lucide-react";
+
 import api from "../services/api";
 
 function PaymentNotification({ role, student, students = [] }) {
@@ -42,20 +44,26 @@ function PaymentNotification({ role, student, students = [] }) {
   });
 
   const isExtension =
-    String(student?.studentType || "").toLowerCase() === "extension";
+    String(student?.studentType || "").trim().toLowerCase() === "extension";
 
+  // =========================
+  // FETCH PAYMENTS
+  // =========================
   const fetchPayments = async () => {
     try {
       setPaymentLoading(true);
-      setError("");
 
       const endpoint =
-        role === "admin" ? "/payment" : "/payment/my-payments";
+        role === "admin"
+          ? "/payment"
+          : "/payment/my-payments";
 
       const response = await api.get(endpoint);
 
       setPayments(response.data.payments || []);
     } catch (err) {
+      console.error("Payment loading error:", err.response?.data || err);
+
       setError(
         err.response?.data?.message ||
         "Unable to load payment information."
@@ -65,6 +73,9 @@ function PaymentNotification({ role, student, students = [] }) {
     }
   };
 
+  // =========================
+  // FETCH NOTIFICATIONS
+  // =========================
   const fetchNotifications = async () => {
     try {
       setNotificationLoading(true);
@@ -73,6 +84,8 @@ function PaymentNotification({ role, student, students = [] }) {
 
       setNotifications(response.data.notifications || []);
     } catch (err) {
+      console.error("Notification loading error:", err.response?.data || err);
+
       setError(
         err.response?.data?.message ||
         "Unable to load notifications."
@@ -82,6 +95,9 @@ function PaymentNotification({ role, student, students = [] }) {
     }
   };
 
+  // =========================
+  // INITIAL LOAD
+  // =========================
   useEffect(() => {
     if (role === "admin") {
       fetchPayments();
@@ -96,6 +112,9 @@ function PaymentNotification({ role, student, students = [] }) {
     }
   }, [role, student?._id, isExtension]);
 
+  // =========================
+  // PAYMENT FORM CHANGE
+  // =========================
   const handlePaymentChange = (e) => {
     const { name, value } = e.target;
 
@@ -105,31 +124,52 @@ function PaymentNotification({ role, student, students = [] }) {
     }));
   };
 
+  // =========================
+  // SUBMIT PAYMENT
+  // =========================
   const handleSubmitPayment = async (e) => {
     e.preventDefault();
+
+    setError("");
+    setMessage("");
 
     if (!receiptImage) {
       setError("Please select your payment receipt.");
       return;
     }
 
+    if (!receiptImage.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
+      return;
+    }
+
+    if (receiptImage.size > 5 * 1024 * 1024) {
+      setError("Receipt image must be smaller than 5MB.");
+      return;
+    }
+
+    if (Number(paymentForm.amount) <= 0) {
+      setError("Please enter a valid payment amount.");
+      return;
+    }
+
     try {
       setSubmitting(true);
-      setError("");
-      setMessage("");
 
       const formData = new FormData();
 
-      Object.entries(paymentForm).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
-
+      formData.append("semester", paymentForm.semester);
+      formData.append("academicYear", paymentForm.academicYear);
+      formData.append("amount", paymentForm.amount);
+      formData.append("paymentMethod", paymentForm.paymentMethod);
+      formData.append("transactionId", paymentForm.transactionId);
       formData.append("receiptImage", receiptImage);
 
       const response = await api.post("/payment", formData);
 
       setMessage(
-        response.data.message || "Payment submitted successfully."
+        response.data.message ||
+        "Payment submitted successfully. Waiting for admin verification."
       );
 
       setPaymentForm({
@@ -143,10 +183,15 @@ function PaymentNotification({ role, student, students = [] }) {
       setReceiptImage(null);
 
       const fileInput = document.getElementById("payment-receipt");
-      if (fileInput) fileInput.value = "";
+
+      if (fileInput) {
+        fileInput.value = "";
+      }
 
       await fetchPayments();
     } catch (err) {
+      console.error("Payment submission error:", err.response?.data || err);
+
       setError(
         err.response?.data?.message ||
         "Unable to submit payment."
@@ -156,6 +201,9 @@ function PaymentNotification({ role, student, students = [] }) {
     }
   };
 
+  // =========================
+  // ADMIN VERIFY PAYMENT
+  // =========================
   const handleVerifyPayment = async (paymentId, status) => {
     let rejectionReason = "";
 
@@ -170,7 +218,9 @@ function PaymentNotification({ role, student, students = [] }) {
     }
 
     const confirmed = window.confirm(
-      `Are you sure you want to ${status === "paid" ? "approve" : "reject"} this payment?`
+      `Are you sure you want to ${
+        status === "paid" ? "approve" : "reject"
+      } this payment?`
     );
 
     if (!confirmed) return;
@@ -190,11 +240,13 @@ function PaymentNotification({ role, student, students = [] }) {
       );
 
       setMessage(
-        response.data.message || "Payment status updated."
+        response.data.message || "Payment status updated successfully."
       );
 
       await fetchPayments();
     } catch (err) {
+      console.error("Payment verification error:", err.response?.data || err);
+
       setError(
         err.response?.data?.message ||
         "Unable to update payment status."
@@ -202,6 +254,9 @@ function PaymentNotification({ role, student, students = [] }) {
     }
   };
 
+  // =========================
+  // NOTIFICATION FORM CHANGE
+  // =========================
   const handleNotificationChange = (e) => {
     const { name, value } = e.target;
 
@@ -211,6 +266,9 @@ function PaymentNotification({ role, student, students = [] }) {
     }));
   };
 
+  // =========================
+  // ADMIN SEND NOTIFICATION
+  // =========================
   const handleSendNotification = async (e) => {
     e.preventDefault();
 
@@ -235,6 +293,8 @@ function PaymentNotification({ role, student, students = [] }) {
         type: "announcement"
       });
     } catch (err) {
+      console.error("Send notification error:", err.response?.data || err);
+
       setError(
         err.response?.data?.message ||
         "Unable to send notification."
@@ -244,6 +304,9 @@ function PaymentNotification({ role, student, students = [] }) {
     }
   };
 
+  // =========================
+  // MARK NOTIFICATION READ
+  // =========================
   const handleMarkAsRead = async (notificationId) => {
     try {
       await api.patch(`/notification/${notificationId}/read`);
@@ -263,9 +326,12 @@ function PaymentNotification({ role, student, students = [] }) {
     }
   };
 
+  // =========================
+  // DELETE NOTIFICATION
+  // =========================
   const handleDeleteNotification = async (notificationId) => {
     const confirmed = window.confirm(
-      "Delete this notification?"
+      "Are you sure you want to delete this notification?"
     );
 
     if (!confirmed) return;
@@ -286,9 +352,13 @@ function PaymentNotification({ role, student, students = [] }) {
     }
   };
 
+  // =========================
+  // PAYMENT STATUS
+  // =========================
   const statusClass = (status) => {
     if (status === "paid") return "status-approved";
     if (status === "rejected") return "status-rejected";
+
     return "status-pending";
   };
 
@@ -298,7 +368,11 @@ function PaymentNotification({ role, student, students = [] }) {
       {message && (
         <div className="success-message">
           {message}
-          <button type="button" onClick={() => setMessage("")}>
+
+          <button
+            type="button"
+            onClick={() => setMessage("")}
+          >
             ×
           </button>
         </div>
@@ -307,20 +381,28 @@ function PaymentNotification({ role, student, students = [] }) {
       {error && (
         <div className="error-state payment-error">
           <AlertCircle size={18} />
+
           <p>{error}</p>
-          <button type="button" onClick={() => setError("")}>
+
+          <button
+            type="button"
+            onClick={() => setError("")}
+          >
             ×
           </button>
         </div>
       )}
 
-      {/* ADMIN PAYMENT MANAGEMENT */}
+      {/* =========================
+          ADMIN PAYMENT MANAGEMENT
+      ========================= */}
       {role === "admin" && (
         <section className="panel payment-panel" id="payments">
+
           <div className="panel-heading">
             <div>
               <h3>Payment Management</h3>
-              <p>Review and verify Extension student payments</p>
+              <p>Review and verify Extension student payments.</p>
             </div>
 
             <button
@@ -422,20 +504,23 @@ function PaymentNotification({ role, student, students = [] }) {
         </section>
       )}
 
-      {/* STUDENT PAYMENT SECTION */}
+      {/* =========================
+          STUDENT PAYMENT
+      ========================= */}
       {role === "student" && (
         <section className="panel payment-panel" id="my-payments">
+
           <div className="panel-heading">
             <div>
               <h3>My Payments</h3>
-              <p>Submit and track your payment records</p>
+              <p>Submit and track your payment records.</p>
             </div>
 
             <button
               type="button"
               className="view-all"
               onClick={fetchPayments}
-              disabled={paymentLoading}
+              disabled={paymentLoading || !isExtension}
             >
               <RefreshCw size={14} />
               Refresh
@@ -445,9 +530,12 @@ function PaymentNotification({ role, student, students = [] }) {
           {!isExtension ? (
             <div className="payment-info">
               <CheckCircle size={22} />
+
               <div>
                 <strong>Payment submission is not required.</strong>
-                <p>This payment service is available for Extension students only.</p>
+                <p>
+                  This payment service is available for Extension students only.
+                </p>
               </div>
             </div>
           ) : (
@@ -456,9 +544,12 @@ function PaymentNotification({ role, student, students = [] }) {
                 className="payment-form"
                 onSubmit={handleSubmitPayment}
               >
+
                 <div className="form-grid">
+
                   <div className="form-group">
                     <label>Semester</label>
+
                     <select
                       name="semester"
                       value={paymentForm.semester}
@@ -472,6 +563,7 @@ function PaymentNotification({ role, student, students = [] }) {
 
                   <div className="form-group">
                     <label>Academic Year</label>
+
                     <input
                       name="academicYear"
                       value={paymentForm.academicYear}
@@ -483,6 +575,7 @@ function PaymentNotification({ role, student, students = [] }) {
 
                   <div className="form-group">
                     <label>Amount</label>
+
                     <input
                       type="number"
                       name="amount"
@@ -496,6 +589,7 @@ function PaymentNotification({ role, student, students = [] }) {
 
                   <div className="form-group">
                     <label>Payment Method</label>
+
                     <select
                       name="paymentMethod"
                       value={paymentForm.paymentMethod}
@@ -509,6 +603,7 @@ function PaymentNotification({ role, student, students = [] }) {
 
                   <div className="form-group">
                     <label>Transaction ID</label>
+
                     <input
                       name="transactionId"
                       value={paymentForm.transactionId}
@@ -519,17 +614,32 @@ function PaymentNotification({ role, student, students = [] }) {
                   </div>
 
                   <div className="form-group">
-                    <label>Payment Receipt</label>
+                    <label>
+                      Payment Receipt <span>*</span>
+                    </label>
+
                     <input
                       id="payment-receipt"
                       type="file"
-                      accept="image/*"
+                      accept="image/png,image/jpeg,image/jpg,image/webp"
                       onChange={(e) =>
                         setReceiptImage(e.target.files?.[0] || null)
                       }
                       required
                     />
+
+                    {receiptImage && (
+                      <p className="receipt-selected">
+                        <FileImage size={15} />
+                        {receiptImage.name}
+                      </p>
+                    )}
+
+                    <small>
+                      Accepted: JPG, PNG, WEBP. Maximum size: 5MB.
+                    </small>
                   </div>
+
                 </div>
 
                 <div className="form-actions">
@@ -539,11 +649,15 @@ function PaymentNotification({ role, student, students = [] }) {
                     disabled={submitting}
                   >
                     <CreditCard size={16} />
-                    {submitting ? "Submitting..." : "Submit Payment"}
+
+                    {submitting
+                      ? "Submitting..."
+                      : "Submit Payment"}
                   </button>
                 </div>
               </form>
 
+              {/* PAYMENT HISTORY */}
               <div className="payment-history">
                 <h4>Payment History</h4>
 
@@ -580,14 +694,18 @@ function PaymentNotification({ role, student, students = [] }) {
                             <td>{payment.amount}</td>
                             <td>{payment.paymentMethod}</td>
                             <td>{payment.transactionId}</td>
+
                             <td>
                               <span className={statusClass(payment.status)}>
                                 {payment.status}
                               </span>
                             </td>
+
                             <td>
                               {payment.paymentDate
-                                ? new Date(payment.paymentDate).toLocaleDateString()
+                                ? new Date(
+                                    payment.paymentDate
+                                  ).toLocaleDateString()
                                 : "N/A"}
                             </td>
                           </tr>
@@ -602,21 +720,27 @@ function PaymentNotification({ role, student, students = [] }) {
         </section>
       )}
 
-      {/* ADMIN SEND NOTIFICATION */}
+      {/* =========================
+          ADMIN SEND NOTIFICATION
+      ========================= */}
       {role === "admin" && (
         <section className="panel notification-panel" id="notifications">
+
           <div className="panel-heading">
             <div>
               <h3>Send Student Notification</h3>
-              <p>Send an announcement or message to a student</p>
+              <p>Send an announcement or message to a student.</p>
             </div>
+
             <Bell size={21} className="activity-icon" />
           </div>
 
           <form onSubmit={handleSendNotification}>
             <div className="form-grid">
+
               <div className="form-group">
                 <label>Select Student</label>
+
                 <select
                   name="student"
                   value={notificationForm.student}
@@ -635,6 +759,7 @@ function PaymentNotification({ role, student, students = [] }) {
 
               <div className="form-group">
                 <label>Notification Type</label>
+
                 <select
                   name="type"
                   value={notificationForm.type}
@@ -650,6 +775,7 @@ function PaymentNotification({ role, student, students = [] }) {
 
               <div className="form-group">
                 <label>Title</label>
+
                 <input
                   name="title"
                   value={notificationForm.title}
@@ -661,6 +787,7 @@ function PaymentNotification({ role, student, students = [] }) {
 
               <div className="form-group">
                 <label>Message</label>
+
                 <textarea
                   name="message"
                   value={notificationForm.message}
@@ -670,6 +797,7 @@ function PaymentNotification({ role, student, students = [] }) {
                   required
                 />
               </div>
+
             </div>
 
             <div className="form-actions">
@@ -679,6 +807,7 @@ function PaymentNotification({ role, student, students = [] }) {
                 disabled={sending}
               >
                 <Send size={16} />
+
                 {sending ? "Sending..." : "Send Notification"}
               </button>
             </div>
@@ -686,13 +815,16 @@ function PaymentNotification({ role, student, students = [] }) {
         </section>
       )}
 
-      {/* STUDENT NOTIFICATIONS */}
+      {/* =========================
+          STUDENT NOTIFICATIONS
+      ========================= */}
       {role === "student" && (
         <section className="panel notification-panel" id="notifications">
+
           <div className="panel-heading">
             <div>
               <h3>My Notifications</h3>
-              <p>University messages and announcements</p>
+              <p>University messages and announcements.</p>
             </div>
 
             <button
@@ -718,30 +850,38 @@ function PaymentNotification({ role, student, students = [] }) {
             </div>
           ) : (
             <div className="notification-list">
+
               {notifications.map((item) => (
                 <article
-                  className={`notification-card ${item.isRead ? "read" : "unread"}`}
+                  className={`notification-card ${
+                    item.isRead ? "read" : "unread"
+                  }`}
                   key={item._id}
                 >
+
                   <div className="notification-card-icon">
                     <Bell size={19} />
                   </div>
 
                   <div className="notification-card-content">
                     <strong>{item.title}</strong>
+
                     <p>{item.message}</p>
+
                     <span>
                       {item.type} ·{" "}
                       {item.createdAt
                         ? new Date(item.createdAt).toLocaleString()
                         : ""}
                     </span>
+
                     <span className="notification-read-status">
                       {item.isRead ? "Read" : "Unread"}
                     </span>
                   </div>
 
                   <div className="notification-card-actions">
+
                     {!item.isRead && (
                       <button
                         type="button"
@@ -756,14 +896,18 @@ function PaymentNotification({ role, student, students = [] }) {
                     <button
                       type="button"
                       className="reject-btn"
-                      onClick={() => handleDeleteNotification(item._id)}
+                      onClick={() =>
+                        handleDeleteNotification(item._id)
+                      }
                     >
                       <Trash2 size={14} />
                       Delete
                     </button>
+
                   </div>
                 </article>
               ))}
+
             </div>
           )}
         </section>
