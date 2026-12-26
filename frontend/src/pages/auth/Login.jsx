@@ -19,6 +19,9 @@ function Login() {
     setError("");
 
     try {
+      console.log("LOGIN BUTTON CLICKED");
+
+console.log("API URL:", import.meta.env.VITE_API_URL);
       const response = await api.post("/login", {
         email: email.trim().toLowerCase(),
         password,
