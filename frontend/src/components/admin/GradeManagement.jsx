@@ -1,5 +1,6 @@
 
 import { useEffect, useState, useCallback } from "react";
+
 import {
   RefreshCw,
   Award,
@@ -25,14 +26,13 @@ const GradeManagement = () => {
 
       const response = await api.get("/greade/all");
 
-      // Support both array and object API responses
       const data = response.data;
 
       const gradeList = Array.isArray(data)
         ? data
         : Array.isArray(data.grades)
-          ? data.grades
-          : [];
+        ? data.grades
+        : [];
 
       setGrades(gradeList);
     } catch (err) {
@@ -40,7 +40,7 @@ const GradeManagement = () => {
 
       setError(
         err.response?.data?.message ||
-        "Failed to load grades. Please check your backend API."
+        "Failed to load grades. Please try again."
       );
     } finally {
       setLoading(false);
@@ -77,10 +77,12 @@ const GradeManagement = () => {
     }
   };
 
+  // LOAD GRADES WHEN COMPONENT MOUNTS
   useEffect(() => {
     fetchGrades();
   }, [fetchGrades]);
 
+  // SUMMARY
   const pendingGrades = grades.filter(
     (grade) => grade.status === "pending"
   );
@@ -132,7 +134,7 @@ const GradeManagement = () => {
         </div>
       )}
 
-      {/* SUMMARY */}
+      {/* SUMMARY CARDS */}
       <div className="grade-summary">
 
         <div className="grade-summary-card">
@@ -168,7 +170,6 @@ const GradeManagement = () => {
           </thead>
 
           <tbody>
-
             {loading ? (
               <tr>
                 <td colSpan="6" className="grade-empty">
@@ -187,13 +188,15 @@ const GradeManagement = () => {
                 const offering = grade.courseOffering || {};
                 const course = offering.course || {};
 
-               const studentName =
-  student.student_name ||
-  student.fullName ||
-  student.name ||
-  student.studentId ||
-  "Unknown Student";
+                // CORRECT STUDENT NAME FIELD
+                const studentName =
+                  student.student_name ||
+                  student.fullName ||
+                  student.name ||
+                  student.studentId ||
+                  "Unknown Student";
 
+                // COURSE NAME
                 const courseName =
                   course.courseName ||
                   course.name ||
@@ -252,8 +255,8 @@ const GradeManagement = () => {
                 );
               })
             )}
-
           </tbody>
+
         </table>
       </div>
 
