@@ -19,33 +19,54 @@ function Login() {
     setError("");
 
     try {
-      const response = await api.post('/login', {
-  email,
-  password
-});
+      const response = await api.post("/login", {
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
-      const { success, token, user, message } = response.data;
+      // Debug: inspect the backend response
+      console.log("LOGIN STATUS:", response.status);
+      console.log("LOGIN RESPONSE:", response.data);
 
-      if (!success || !token || !user) {
-        setError(message || "Invalid login response.");
+      const data = response.data;
+
+      if (!data || typeof data !== "object") {
+        setError("Invalid response received from server.");
+        return;
+      }
+
+      const token = data.token;
+      const user = data.user;
+      const success = data.success;
+
+      if (!token || !user) {
+        console.error("Missing token or user:", data);
+        setError(
+          data.message || "Invalid login response. Server did not return token or user."
+        );
         return;
       }
 
       const role = user.role?.toLowerCase();
-if (!["admin", "student", "teacher"].includes(role)) {
-  setError("Your account role is not supported.");
-  return;
-}
+
+      if (!["admin", "student", "teacher"].includes(role)) {
+        setError("Your account role is not supported.");
+        return;
+      }
+
       sessionStorage.setItem("token", token);
       sessionStorage.setItem("user", JSON.stringify(user));
 
-    if (role === "teacher") {
-  navigate("/teacher-dashboard", { replace: true });
-} else {
-  navigate("/dashboard", { replace: true });
-}
+      if (role === "teacher") {
+        navigate("/teacher-dashboard", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
 
     } catch (err) {
+      console.error("LOGIN ERROR:", err);
+      console.error("LOGIN ERROR RESPONSE:", err.response?.data);
+
       setError(
         err.response?.data?.message ||
         "Login failed. Please check your email and password."
