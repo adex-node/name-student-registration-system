@@ -1,6 +1,5 @@
 
 import express from "express";
-const router = express.Router();
 
 import authMiddleware from "../middleware/authMiddleware.js";
 import adminMiddleware from "../middleware/adminMiddleware.js";
@@ -14,15 +13,14 @@ import {
   createOffering
 } from "../controlls/offeringControl.js";
 
+const router = express.Router();
 
 router.get("/", authMiddleware, getAllOfferings);
 router.get("/my", authMiddleware, getMyAssignedOfferings);
 
 router.get("/:id", authMiddleware, adminMiddleware, getOfferingById);
 
-
 router.post("/", authMiddleware, adminMiddleware, createOffering);
-
 
 router.put("/:id", authMiddleware, adminMiddleware, updateOffering);
 

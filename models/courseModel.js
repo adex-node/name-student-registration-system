@@ -27,5 +27,5 @@ import mongoose  from "mongoose";
   
 );
 
-const course=mongoose.model("course",courseSchema);
-export default course;
+const Course = mongoose.model("course", courseSchema);
+export default Course;

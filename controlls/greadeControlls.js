@@ -148,6 +148,7 @@ const getGreade = async (req, res, next) => {
 
 
 // 3. GET ALL GRADES (ADMIN)
+
 const getAllGrades = async (req, res, next) => {
   try {
     if (req.user.role !== "admin") {
@@ -161,8 +162,10 @@ const getAllGrades = async (req, res, next) => {
       .populate("student")
       .populate({
         path: "courseOffering",
+        model: CourseOffering,
         populate: {
-          path: "course"
+          path: "course",
+          model: "course"
         }
       })
       .sort({ createdAt: -1 });
@@ -175,9 +178,12 @@ const getAllGrades = async (req, res, next) => {
     });
 
   } catch (error) {
+    console.error("GET ALL GRADES ERROR:", error);
     next(error);
   }
 };
+
+
 
 
 // 4. RELEASE GRADE (ADMIN)
