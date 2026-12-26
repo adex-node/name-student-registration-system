@@ -1,9 +1,4 @@
 
-import OfferingManagement from "./admin/OfferingManagement";
-import PaymentNotification from "../components/PaymentNotification";
-import RegistrationManagement from "../components/RegistrationManagement";
-import GradeManagement from "../components/admin/GradeManagement";
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -36,8 +31,14 @@ import {
 } from "lucide-react";
 
 import api from "../services/api";
+
 import CourseManagement from "./admin/CourseManagement";
+import OfferingManagement from "./admin/OfferingManagement";
 import TeacherManagement from "../components/TeacherManagement";
+import RegistrationManagement from "../components/RegistrationManagement";
+import GradeManagement from "../components/admin/GradeManagement";
+import PaymentNotification from "../components/PaymentNotification";
+
 import "./Dashboard.css";
 
 function Dashboard() {
@@ -47,7 +48,9 @@ function Dashboard() {
   let currentUser = null;
 
   try {
-    currentUser = JSON.parse(sessionStorage.getItem("user") || "null");
+    currentUser = JSON.parse(
+      sessionStorage.getItem("user") || "null"
+    );
   } catch {
     currentUser = null;
   }
@@ -127,14 +130,18 @@ function Dashboard() {
       setError("");
 
       const response = await api.get("/student", {
-        params: search.trim() ? { search: search.trim() } : {}
+        params: search.trim()
+          ? { search: search.trim() }
+          : {}
       });
 
       setStudents(response.data.students || []);
     } catch (err) {
       console.error("Students loading error:", err);
+
       setError(
-        err.response?.data?.message || "Unable to load students."
+        err.response?.data?.message ||
+        "Unable to load students."
       );
     } finally {
       setLoading(false);
@@ -148,11 +155,14 @@ function Dashboard() {
       setError("");
 
       const response = await api.get("/student/me");
+
       setStudent(response.data.student || null);
     } catch (err) {
       console.error("Student profile error:", err);
+
       setError(
-        err.response?.data?.message || "Unable to load your profile."
+        err.response?.data?.message ||
+        "Unable to load your profile."
       );
     } finally {
       setLoading(false);
@@ -171,15 +181,19 @@ function Dashboard() {
           api.get("/registration/my")
         ]);
 
-      setOfferings(offeringsResponse.data.offerings || []);
+      setOfferings(
+        offeringsResponse.data.offerings || []
+      );
+
       setMyRegistrations(
         registrationsResponse.data.registrations || []
       );
     } catch (err) {
       console.error("Registration data error:", err);
+
       setRegistrationError(
         err.response?.data?.message ||
-          "Unable to load course registration data."
+        "Unable to load course registration data."
       );
     } finally {
       setRegistrationLoading(false);
@@ -199,7 +213,8 @@ function Dashboard() {
       console.error("Grades loading error:", err);
 
       setGradesError(
-        err.response?.data?.message || "Unable to load your grades."
+        err.response?.data?.message ||
+        "Unable to load your grades."
       );
     } finally {
       setGradesLoading(false);
@@ -219,7 +234,7 @@ function Dashboard() {
 
       setRegistrationSuccess(
         response.data.message ||
-          "Course registration submitted successfully."
+        "Course registration submitted successfully."
       );
 
       await fetchStudentRegistrationData();
@@ -228,7 +243,7 @@ function Dashboard() {
 
       setRegistrationError(
         err.response?.data?.message ||
-          "Unable to register for this course."
+        "Unable to register for this course."
       );
     } finally {
       setRegisteringId(null);
@@ -252,6 +267,7 @@ function Dashboard() {
   // SEARCH
   const handleSearch = (e) => {
     const value = e.target.value;
+
     setSearchTerm(value);
     fetchStudents(value);
   };
@@ -294,7 +310,8 @@ function Dashboard() {
       const response = await api.post("/student", formData);
 
       setSuccessMessage(
-        response.data.message || "Student created successfully!"
+        response.data.message ||
+        "Student created successfully!"
       );
 
       resetForm();
@@ -305,7 +322,8 @@ function Dashboard() {
       console.error("Create student error:", err);
 
       setFormError(
-        err.response?.data?.message || "Unable to create student."
+        err.response?.data?.message ||
+        "Unable to create student."
       );
     } finally {
       setCreating(false);
@@ -360,7 +378,8 @@ function Dashboard() {
       );
 
       setSuccessMessage(
-        response.data.message || "Student updated successfully!"
+        response.data.message ||
+        "Student updated successfully!"
       );
 
       setShowEditForm(false);
@@ -371,7 +390,8 @@ function Dashboard() {
       console.error("Update student error:", err);
 
       setFormError(
-        err.response?.data?.message || "Unable to update student."
+        err.response?.data?.message ||
+        "Unable to update student."
       );
     } finally {
       setUpdating(false);
@@ -393,7 +413,8 @@ function Dashboard() {
       const response = await api.delete(`/student/${studentId}`);
 
       setSuccessMessage(
-        response.data.message || "Student deactivated successfully."
+        response.data.message ||
+        "Student deactivated successfully."
       );
 
       await fetchStudents(searchTerm);
@@ -401,7 +422,8 @@ function Dashboard() {
       console.error("Deactivate error:", err);
 
       setFormError(
-        err.response?.data?.message || "Failed to deactivate student."
+        err.response?.data?.message ||
+        "Failed to deactivate student."
       );
     }
   };
@@ -417,7 +439,8 @@ function Dashboard() {
       );
 
       setSuccessMessage(
-        response.data.message || "Student reactivated successfully."
+        response.data.message ||
+        "Student reactivated successfully."
       );
 
       await fetchStudents(searchTerm);
@@ -425,7 +448,8 @@ function Dashboard() {
       console.error("Reactivate error:", err);
 
       setFormError(
-        err.response?.data?.message || "Failed to reactivate student."
+        err.response?.data?.message ||
+        "Failed to reactivate student."
       );
     }
   };
@@ -500,6 +524,7 @@ function Dashboard() {
 
       {/* SIDEBAR */}
       <aside className="sidebar">
+
         <div className="brand">
           <div className="brand-icon">
             <GraduationCap size={27} />
@@ -514,6 +539,7 @@ function Dashboard() {
         <div className="menu-label">MAIN MENU</div>
 
         <nav className="side-nav">
+
           <button
             type="button"
             className="nav-link"
@@ -559,6 +585,16 @@ function Dashboard() {
               >
                 <ClipboardList size={19} />
                 Registrations
+              </button>
+
+              {/* GRADE MANAGEMENT NAVIGATION */}
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection("grades")}
+              >
+                <Award size={19} />
+                Grade Management
               </button>
 
               <button
@@ -629,6 +665,7 @@ function Dashboard() {
             <Bell size={19} />
             Notifications
           </button>
+
         </nav>
 
         <div className="sidebar-bottom">
@@ -645,6 +682,7 @@ function Dashboard() {
             © 2026 Debre Markos University
           </div>
         </div>
+
       </aside>
 
       {/* MAIN CONTENT */}
@@ -652,16 +690,23 @@ function Dashboard() {
 
         {/* TOPBAR */}
         <header className="topbar">
+
           <div className="topbar-left">
             <div>
               <h1>
-                {role === "admin" ? "Admin Dashboard" : "Student Dashboard"}
+                {role === "admin"
+                  ? "Admin Dashboard"
+                  : "Student Dashboard"}
               </h1>
-              <p>Welcome back! Manage your university activities.</p>
+
+              <p>
+                Welcome back! Manage your university activities.
+              </p>
             </div>
           </div>
 
           <div className="topbar-right">
+
             {role === "admin" && (
               <div className="search-box">
                 <Search size={18} />
@@ -695,15 +740,20 @@ function Dashboard() {
                 <span>{role || "Unknown Role"}</span>
               </div>
             </div>
+
           </div>
         </header>
 
         {/* WELCOME BANNER */}
         <section className="welcome-banner">
           <div>
-            <span className="welcome-tag">DMU UNIVERSITY PORTAL</span>
+            <span className="welcome-tag">
+              DMU UNIVERSITY PORTAL
+            </span>
 
-            <h2>Welcome, {currentUser?.name || "User"}!</h2>
+            <h2>
+              Welcome, {currentUser?.name || "User"}!
+            </h2>
 
             <p>
               {role === "admin"
@@ -776,6 +826,7 @@ function Dashboard() {
         {/* ADMIN DASHBOARD */}
         {!loading && !error && role === "admin" && (
           <>
+
             {/* STATISTICS */}
             <section className="stats-grid">
               {stats.map((item) => {
@@ -803,10 +854,12 @@ function Dashboard() {
 
             {/* STUDENT MANAGEMENT */}
             <section className="content-grid">
+
               <div
                 className="panel registration-panel"
                 id="students"
               >
+
                 <div className="panel-heading">
                   <div>
                     <h3>Registered Students</h3>
@@ -848,6 +901,7 @@ function Dashboard() {
                 {/* CREATE FORM */}
                 {showCreateForm && (
                   <div className="create-student-form">
+
                     <div className="panel-heading">
                       <div>
                         <h3>Create Student Account</h3>
@@ -875,9 +929,12 @@ function Dashboard() {
                     )}
 
                     <form onSubmit={handleCreateStudent}>
+
                       <div className="form-grid">
+
                         <div className="form-group">
                           <label>Student Name</label>
+
                           <input
                             type="text"
                             name="student_name"
@@ -890,6 +947,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Student ID</label>
+
                           <input
                             type="text"
                             name="studentId"
@@ -902,6 +960,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Email</label>
+
                           <input
                             type="email"
                             name="email"
@@ -914,6 +973,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Phone</label>
+
                           <input
                             type="tel"
                             name="phone"
@@ -926,6 +986,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Department</label>
+
                           <input
                             type="text"
                             name="department"
@@ -938,6 +999,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Gender</label>
+
                           <select
                             name="gender"
                             value={formData.gender}
@@ -952,6 +1014,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Student Type</label>
+
                           <select
                             name="studentType"
                             value={formData.studentType}
@@ -967,6 +1030,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Temporary Password</label>
+
                           <input
                             type="password"
                             name="password"
@@ -977,9 +1041,11 @@ function Dashboard() {
                             required
                           />
                         </div>
+
                       </div>
 
                       <div className="form-actions">
+
                         <button
                           type="button"
                           className="view-all"
@@ -994,9 +1060,13 @@ function Dashboard() {
                           className="view-all"
                           disabled={creating}
                         >
-                          {creating ? "Creating..." : "Create Student"}
+                          {creating
+                            ? "Creating..."
+                            : "Create Student"}
                         </button>
+
                       </div>
+
                     </form>
                   </div>
                 )}
@@ -1004,6 +1074,7 @@ function Dashboard() {
                 {/* EDIT FORM */}
                 {showEditForm && (
                   <div className="create-student-form">
+
                     <div className="panel-heading">
                       <div>
                         <h3>Edit Student Information</h3>
@@ -1028,9 +1099,12 @@ function Dashboard() {
                     )}
 
                     <form onSubmit={handleUpdateStudent}>
+
                       <div className="form-grid">
+
                         <div className="form-group">
                           <label>Student Name</label>
+
                           <input
                             type="text"
                             name="student_name"
@@ -1042,6 +1116,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Email</label>
+
                           <input
                             type="email"
                             name="email"
@@ -1053,6 +1128,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Phone</label>
+
                           <input
                             type="tel"
                             name="phone"
@@ -1064,6 +1140,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Department</label>
+
                           <input
                             type="text"
                             name="department"
@@ -1075,6 +1152,7 @@ function Dashboard() {
 
                         <div className="form-group">
                           <label>Gender</label>
+
                           <select
                             name="gender"
                             value={editData.gender}
@@ -1086,9 +1164,11 @@ function Dashboard() {
                             <option value="Female">Female</option>
                           </select>
                         </div>
+
                       </div>
 
                       <div className="form-actions">
+
                         <button
                           type="button"
                           className="view-all"
@@ -1103,9 +1183,13 @@ function Dashboard() {
                           className="view-all"
                           disabled={updating}
                         >
-                          {updating ? "Updating..." : "Save Changes"}
+                          {updating
+                            ? "Updating..."
+                            : "Save Changes"}
                         </button>
+
                       </div>
+
                     </form>
                   </div>
                 )}
@@ -1114,6 +1198,7 @@ function Dashboard() {
                 {students.length === 0 ? (
                   <div className="empty-state">
                     <Users size={28} />
+
                     <p>
                       {searchTerm
                         ? "No matching students found."
@@ -1122,7 +1207,9 @@ function Dashboard() {
                   </div>
                 ) : (
                   <div className="table-wrapper">
+
                     <table>
+
                       <thead>
                         <tr>
                           <th>Student ID</th>
@@ -1137,6 +1224,7 @@ function Dashboard() {
                       <tbody>
                         {students.slice(0, 10).map((item) => (
                           <tr key={item._id}>
+
                             <td>{item.studentId || "N/A"}</td>
 
                             <td className="student-name">
@@ -1160,6 +1248,7 @@ function Dashboard() {
 
                             <td>
                               <div className="student-actions">
+
                                 <button
                                   type="button"
                                   className="view-all"
@@ -1198,25 +1287,34 @@ function Dashboard() {
                                     Reactivate
                                   </button>
                                 )}
+
                               </div>
                             </td>
+
                           </tr>
                         ))}
                       </tbody>
+
                     </table>
+
                   </div>
                 )}
+
               </div>
 
               {/* QUICK OVERVIEW */}
               <div className="panel activity-panel">
+
                 <div className="panel-heading">
                   <div>
                     <h3>Quick Overview</h3>
                     <p>University management</p>
                   </div>
 
-                  <TrendingUp size={21} className="activity-icon" />
+                  <TrendingUp
+                    size={21}
+                    className="activity-icon"
+                  />
                 </div>
 
                 <div className="activity-item">
@@ -1262,38 +1360,63 @@ function Dashboard() {
                     <span>Review student payments</span>
                   </div>
                 </div>
+
               </div>
+
             </section>
 
             {/* COURSE MANAGEMENT */}
-            <CourseManagement />
+            <section id="courses" className="dashboard-section">
+              <CourseManagement />
+            </section>
 
             {/* TEACHER MANAGEMENT */}
-            <TeacherManagement />
+            <section id="teachers" className="dashboard-section">
+              <TeacherManagement />
+            </section>
 
             {/* REGISTRATION MANAGEMENT */}
-            <RegistrationManagement />
+            <section
+              id="registrations"
+              className="dashboard-section"
+            >
+              <RegistrationManagement />
+            </section>
 
             {/* OFFERING MANAGEMENT */}
-            <OfferingManagement />
-{/* GRADE MANAGEMENT */}
-<GradeManagement />
+            <section className="dashboard-section">
+              <OfferingManagement />
+            </section>
+
+            {/* ADMIN GRADE MANAGEMENT */}
+            <section
+              id="grades"
+              className="dashboard-section grade-management-section"
+            >
+              <GradeManagement />
+            </section>
 
             {/* ADMIN PAYMENT AND NOTIFICATION */}
-            <PaymentNotification
-              role={role}
-              student={student}
-              students={students}
-            />
+            <section id="payments" className="dashboard-section">
+              <PaymentNotification
+                role={role}
+                student={student}
+                students={students}
+              />
+            </section>
+
           </>
         )}
 
         {/* STUDENT DASHBOARD */}
         {!loading && !error && role === "student" && (
           <>
+
             {/* STUDENT PROFILE */}
             <section className="content-grid" id="my-profile">
+
               <div className="panel registration-panel">
+
                 <div className="panel-heading">
                   <div>
                     <h3>My Student Profile</h3>
@@ -1312,11 +1435,13 @@ function Dashboard() {
 
                 {student ? (
                   <div className="profile-details">
+
                     {profileDetails.map((item) => {
                       const Icon = item.icon;
 
                       return (
                         <div className="activity-item" key={item.label}>
+
                           <div className="activity-symbol blue">
                             <Icon size={18} />
                           </div>
@@ -1325,9 +1450,11 @@ function Dashboard() {
                             <strong>{item.label}</strong>
                             <span>{item.value || "Not provided"}</span>
                           </div>
+
                         </div>
                       );
                     })}
+
                   </div>
                 ) : (
                   <div className="empty-state">
@@ -1335,17 +1462,22 @@ function Dashboard() {
                     <p>Student profile not found.</p>
                   </div>
                 )}
+
               </div>
 
               {/* STUDENT SERVICES */}
               <div className="panel activity-panel">
+
                 <div className="panel-heading">
                   <div>
                     <h3>My Academic Portal</h3>
                     <p>Student services</p>
                   </div>
 
-                  <GraduationCap size={21} className="activity-icon" />
+                  <GraduationCap
+                    size={21}
+                    className="activity-icon"
+                  />
                 </div>
 
                 <div className="activity-item">
@@ -1380,7 +1512,9 @@ function Dashboard() {
                     <span>View officially released results</span>
                   </div>
                 </div>
+
               </div>
+
             </section>
 
             {/* AVAILABLE COURSES */}
@@ -1388,6 +1522,7 @@ function Dashboard() {
               className="panel registration-panel"
               id="my-courses"
             >
+
               <div className="panel-heading">
                 <div>
                   <h3>Available Course Offerings</h3>
@@ -1437,7 +1572,9 @@ function Dashboard() {
                 </div>
               ) : (
                 <div className="table-wrapper">
+
                   <table>
+
                     <thead>
                       <tr>
                         <th>Course</th>
@@ -1473,6 +1610,7 @@ function Dashboard() {
 
                         return (
                           <tr key={offering._id}>
+
                             <td>
                               <strong>{courseName}</strong>
                             </td>
@@ -1516,13 +1654,17 @@ function Dashboard() {
                                 </button>
                               )}
                             </td>
+
                           </tr>
                         );
                       })}
                     </tbody>
+
                   </table>
+
                 </div>
               )}
+
             </section>
 
             {/* MY REGISTRATIONS */}
@@ -1530,6 +1672,7 @@ function Dashboard() {
               className="panel registration-panel"
               id="my-registrations"
             >
+
               <div className="panel-heading">
                 <div>
                   <h3>My Course Registrations</h3>
@@ -1562,11 +1705,15 @@ function Dashboard() {
               ) : myRegistrations.length === 0 ? (
                 <div className="empty-state">
                   <ClipboardList size={25} />
-                  <p>You have not registered for any courses yet.</p>
+                  <p>
+                    You have not registered for any courses yet.
+                  </p>
                 </div>
               ) : (
                 <div className="table-wrapper">
+
                   <table>
+
                     <thead>
                       <tr>
                         <th>Course</th>
@@ -1591,6 +1738,7 @@ function Dashboard() {
 
                         return (
                           <tr key={registration._id}>
+
                             <td>{courseName}</td>
                             <td>{offering.semester || "N/A"}</td>
                             <td>{offering.academicYear || "N/A"}</td>
@@ -1610,13 +1758,17 @@ function Dashboard() {
                                 {registration.status}
                               </span>
                             </td>
+
                           </tr>
                         );
                       })}
                     </tbody>
+
                   </table>
+
                 </div>
               )}
+
             </section>
 
             {/* MY GRADES */}
@@ -1624,6 +1776,7 @@ function Dashboard() {
               className="panel registration-panel"
               id="my-grades"
             >
+
               <div className="panel-heading">
                 <div>
                   <h3>My Academic Grades</h3>
@@ -1659,6 +1812,7 @@ function Dashboard() {
                 <div className="empty-state">
                   <Award size={30} />
                   <p>No released grades available yet.</p>
+
                   <span>
                     Your results will appear here after they are officially
                     released.
@@ -1666,7 +1820,9 @@ function Dashboard() {
                 </div>
               ) : (
                 <div className="table-wrapper">
+
                   <table>
+
                     <thead>
                       <tr>
                         <th>No.</th>
@@ -1692,23 +1848,36 @@ function Dashboard() {
 
                         return (
                           <tr key={grade._id}>
+
                             <td>{index + 1}</td>
-                            <td><strong>{courseName}</strong></td>
+
+                            <td>
+                              <strong>{courseName}</strong>
+                            </td>
+
                             <td>{offering.semester || "N/A"}</td>
                             <td>{offering.academicYear || "N/A"}</td>
-                            <td><strong>{grade.score}/100</strong></td>
+
+                            <td>
+                              <strong>{grade.score}/100</strong>
+                            </td>
+
                             <td>
                               <span className="status-active">
                                 {grade.status}
                               </span>
                             </td>
+
                           </tr>
                         );
                       })}
                     </tbody>
+
                   </table>
+
                 </div>
               )}
+
             </section>
 
             {/* STUDENT PAYMENT AND NOTIFICATION */}
@@ -1717,6 +1886,7 @@ function Dashboard() {
               student={student}
               students={students}
             />
+
           </>
         )}
 
@@ -1724,6 +1894,7 @@ function Dashboard() {
         <footer className="dashboard-footer">
           Debre Markos University · Student Registration System
         </footer>
+
       </main>
     </div>
   );

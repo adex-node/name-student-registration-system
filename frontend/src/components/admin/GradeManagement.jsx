@@ -1,88 +1,82 @@
 
 import { useEffect, useState, useCallback } from "react";
-
 import {
   RefreshCw,
   Award,
   CheckCircle,
   Clock,
-  AlertCircle
+  AlertCircle,
+  GraduationCap
 } from "lucide-react";
 
 import api from "../../services/api";
+import "./GradeManagement.css";
 
 const GradeManagement = () => {
   const [grades, setGrades] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [releasingId, setReleasingId] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // FETCH ALL GRADES
+  // FETCH GRADES
   const fetchGrades = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
+    setLoading(true);
+    setError("");
 
+    try {
       const response = await api.get("/greade/all");
 
-      const data = response.data;
-
-      const gradeList = Array.isArray(data)
-        ? data
-        : Array.isArray(data.grades)
-        ? data.grades
-        : [];
+      const gradeList = Array.isArray(response.data)
+        ? response.data
+        : response.data?.grades || [];
 
       setGrades(gradeList);
     } catch (err) {
-      console.error("Fetch grades error:", err);
+      console.error("Grade fetch error:", err.response?.data || err);
 
       setError(
         err.response?.data?.message ||
-        "Failed to load grades. Please try again."
+        "ውጤቶችን ማምጣት አልተቻለም።"
       );
     } finally {
       setLoading(false);
     }
   }, []);
 
+  // INITIAL LOAD
+  useEffect(() => {
+    fetchGrades();
+  }, [fetchGrades]);
+
   // RELEASE GRADE
-  const handleRelease = async (gradeId) => {
+  const handleRelease = async (id) => {
     const confirmed = window.confirm(
-      "Are you sure you want to release this grade?"
+      "ይህን ውጤት ለተማሪው ማሳየት ይፈልጋሉ?"
     );
 
     if (!confirmed) return;
 
     try {
-      setReleasingId(gradeId);
+      setReleasingId(id);
       setError("");
       setSuccess("");
 
-      await api.patch(`/greade/release/${gradeId}`);
+      await api.patch(`/greade/release/${id}`);
 
-      setSuccess("Grade released successfully.");
+      setSuccess("ውጤቱ በትክክል ተለቋል።");
 
       await fetchGrades();
     } catch (err) {
-      console.error("Release grade error:", err);
-
       setError(
         err.response?.data?.message ||
-        "Failed to release grade."
+        "ውጤቱን መልቀቅ አልተቻለም።"
       );
     } finally {
       setReleasingId(null);
     }
   };
 
-  // LOAD GRADES WHEN COMPONENT MOUNTS
-  useEffect(() => {
-    fetchGrades();
-  }, [fetchGrades]);
-
-  // SUMMARY
   const pendingGrades = grades.filter(
     (grade) => grade.status === "pending"
   );
@@ -92,33 +86,33 @@ const GradeManagement = () => {
   );
 
   return (
-    <div className="grade-management">
+    <section className="grade-management" id="grade-management">
 
       {/* HEADER */}
       <div className="grade-header">
         <div>
           <h2>
-            <Award size={24} />
+            <Award size={25} />
             Grade Management
           </h2>
-
-          <p>
-            View student grades and release pending results.
-          </p>
+          <p>View student grades and release pending results.</p>
         </div>
 
         <button
           type="button"
           className="grade-refresh"
           onClick={fetchGrades}
-          disabled={loading}
+          disabled={loading || releasingId !== null}
         >
-          <RefreshCw size={16} />
-          {loading ? "Loading..." : "Refresh"}
+          <RefreshCw
+            size={17}
+            className={loading ? "refresh-spinning" : ""}
+          />
+          {loading ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
-      {/* ERROR MESSAGE */}
+      {/* MESSAGES */}
       {error && (
         <div className="grade-message error">
           <AlertCircle size={18} />
@@ -126,7 +120,6 @@ const GradeManagement = () => {
         </div>
       )}
 
-      {/* SUCCESS MESSAGE */}
       {success && (
         <div className="grade-message success">
           <CheckCircle size={18} />
@@ -134,133 +127,137 @@ const GradeManagement = () => {
         </div>
       )}
 
-      {/* SUMMARY CARDS */}
+      {/* SUMMARY */}
       <div className="grade-summary">
-
         <div className="grade-summary-card">
+          <div className="summary-icon">
+            <GraduationCap size={22} />
+          </div>
           <span>Total Grades</span>
           <strong>{grades.length}</strong>
         </div>
 
         <div className="grade-summary-card">
+          <div className="summary-icon pending-icon">
+            <Clock size={22} />
+          </div>
           <span>Pending</span>
           <strong>{pendingGrades.length}</strong>
         </div>
 
         <div className="grade-summary-card">
+          <div className="summary-icon released-icon">
+            <CheckCircle size={22} />
+          </div>
           <span>Released</span>
           <strong>{releasedGrades.length}</strong>
         </div>
-
       </div>
 
-      {/* GRADE TABLE */}
+      {/* TABLE */}
       <div className="grade-table-wrapper">
-        <table className="grade-table">
+        <div className="grade-table-heading">
+          <h3>All Student Grades</h3>
+          <span>{grades.length} records</span>
+        </div>
 
-          <thead>
-            <tr>
-              <th>No.</th>
-              <th>Student</th>
-              <th>Course</th>
-              <th>Score</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {loading ? (
+        <div className="grade-table-scroll">
+          <table className="grade-table">
+            <thead>
               <tr>
-                <td colSpan="6" className="grade-empty">
-                  Loading grades...
-                </td>
+                <th>No.</th>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
-            ) : grades.length === 0 ? (
-              <tr>
-                <td colSpan="6" className="grade-empty">
-                  No grades found.
-                </td>
-              </tr>
-            ) : (
-              grades.map((grade, index) => {
-                const student = grade.student || {};
-                const offering = grade.courseOffering || {};
-                const course = offering.course || {};
+            </thead>
 
-                // CORRECT STUDENT NAME FIELD
-                const studentName =
-                  student.student_name ||
-                  student.fullName ||
-                  student.name ||
-                  student.studentId ||
-                  "Unknown Student";
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="6" className="grade-empty">
+                    Loading grades...
+                  </td>
+                </tr>
+              ) : grades.length === 0 ? (
+                <tr>
+                  <td colSpan="6" className="grade-empty">
+                    No grades found.
+                  </td>
+                </tr>
+              ) : (
+                grades.map((grade, index) => {
+                  const student = grade.student || {};
+                  const offering = grade.courseOffering || {};
+                  const course = offering.course || {};
 
-                // COURSE NAME
-                const courseName =
-                  course.courseName ||
-                  course.name ||
-                  course.title ||
-                  course.courseCode ||
-                  "Unknown Course";
+                  const studentName =
+                    student.student_name ||
+                    student.fullName ||
+                    student.name ||
+                    student.studentId ||
+                    "Unknown Student";
 
-                const status = grade.status || "pending";
+                  const courseName =
+                    course.courseName ||
+                    course.name ||
+                    course.courseCode ||
+                    "Unknown Course";
 
-                return (
-                  <tr key={grade._id}>
+                  const status = grade.status || "pending";
 
-                    <td>{index + 1}</td>
+                  return (
+                    <tr key={grade._id}>
+                      <td>{index + 1}</td>
+                      <td>{studentName}</td>
+                      <td>{courseName}</td>
+                      <td>{grade.score ?? "-"} / 100</td>
 
-                    <td>{studentName}</td>
-
-                    <td>{courseName}</td>
-
-                    <td>
-                      {grade.score ?? "-"} / 100
-                    </td>
-
-                    <td>
-                      <span className={`grade-status ${status}`}>
-                        {status === "released" ? (
-                          <CheckCircle size={14} />
-                        ) : (
-                          <Clock size={14} />
-                        )}
-
-                        {status}
-                      </span>
-                    </td>
-
-                    <td>
-                      {status === "pending" ? (
-                        <button
-                          type="button"
-                          className="grade-release-btn"
-                          onClick={() => handleRelease(grade._id)}
-                          disabled={releasingId === grade._id}
-                        >
-                          {releasingId === grade._id
-                            ? "Releasing..."
-                            : "Release Grade"}
-                        </button>
-                      ) : (
-                        <span className="grade-released">
-                          <CheckCircle size={14} />
-                          Released
+                      <td>
+                        <span className={`grade-status ${status}`}>
+                          {status === "released" ? (
+                            <CheckCircle size={14} />
+                          ) : (
+                            <Clock size={14} />
+                          )}
+                          {status}
                         </span>
-                      )}
-                    </td>
+                      </td>
 
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-
-        </table>
+                      <td>
+                        {status === "pending" ? (
+                          <button
+                            type="button"
+                            className="grade-release-btn"
+                            onClick={() => handleRelease(grade._id)}
+                            disabled={
+                              releasingId === grade._id ||
+                              releasingId !== null
+                            }
+                          >
+                            {releasingId === grade._id
+                              ? "Releasing..."
+                              : "Release Grade"}
+                          </button>
+                        ) : (
+                          <span className="grade-released">
+                            <CheckCircle size={14} />
+                            Released
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-    </div>
+    </section>
   );
 };
 
