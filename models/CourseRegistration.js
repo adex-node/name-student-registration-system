@@ -1,40 +1,43 @@
+
 import mongoose from "mongoose";
 
-const courseRegistrationSchema=new mongoose.Schema({
-  
+const courseRegistrationSchema = new mongoose.Schema(
+  {
+    student: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Student",
+      required: true
+    },
 
-student: {
-  type: mongoose.Schema.Types.ObjectId,
-  ref: "Student",
-  required: true
-},
-  courseOffering: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "courseOffering",
-    required: true
-  },
-  status: {
-    type: String,
-    enum: ["pending", "approved", "rejected", "cancelled"],
-    required: true,
-    default: "pending"
-  },
-  registeredAt: {
-    type: Date,
-    required: true,
-    default: Date.now
-  }
-});
+    courseOffering: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "CourseOffering",
+      required: true
+    },
 
+    status: {
+      type: String,
+      enum: ["pending", "approved", "rejected", "cancelled"],
+      required: true,
+      default: "pending"
+    },
+
+    registeredAt: {
+      type: Date,
+      required: true,
+      default: Date.now
+    }
+  },
+  { timestamps: true }
+);
 
 courseRegistrationSchema.index(
   { student: 1, courseOffering: 1 },
   { unique: true }
 );
 
-const courseRegistration = mongoose.model(
-  "courseRegistration",
-  courseRegistrationSchema
-);
+const CourseRegistration =
+  mongoose.models.courseRegistration ||
+  mongoose.model("courseRegistration", courseRegistrationSchema);
 
-export default courseRegistration;
+export default CourseRegistration;
