@@ -13,14 +13,11 @@ import {
   CalendarDays,
   Award,
   CreditCard,
-  Menu,
   CheckCircle2,
   Sparkles,
   Globe,
   ArrowRight,
   Layers3,
-  LockKeyhole,
-  Code2,
   ChevronRight
 } from "lucide-react";
 
@@ -182,9 +179,6 @@ function Home() {
 
             <div className="dashboard-decoration dashboard-decoration-one"></div>
             <div className="dashboard-decoration dashboard-decoration-two"></div>
-         
-
-  
 
             <div className="dashboard-preview">
 
@@ -206,10 +200,11 @@ function Home() {
                 </div>
               </div>
 
+              {/* DEVELOPER NAME */}
               <div className="dashboard-welcome">
-                <span>UNIVERSITY MANAGEMENT SYSTEM</span>
-                <h3>Academic Excellence.</h3>
-                <p>Your university, digitally connected.</p>
+                <span>DEVELOPER OF DMU PORTAL</span>
+                <h3>Adane Maru.</h3>
+                <p>Building a smarter digital university experience.</p>
               </div>
 
               <div className="dashboard-stats">
@@ -274,16 +269,7 @@ function Home() {
 
             </div>
 
-            <div className="floating-info floating-info-top">
-              <div className="floating-info-icon">
-                <LockKeyhole size={20} />
-              </div>
-              <div>
-                <strong>Secure Platform</strong>
-                <span>Protected access</span>
-              </div>
-            </div>
-
+            {/* DIGITAL CAMPUS CARD */}
             <div className="floating-info floating-info-bottom">
               <div className="floating-info-icon purple-bg">
                 <Globe size={20} />
@@ -330,6 +316,15 @@ function Home() {
             </div>
           </div>
 
+          {/* UNIVERSITY CAMPUS IMAGE */}
+          <div className="highlight-campus-image">
+            <img
+              src="/images/dmu-campus.jpg"
+              alt="Debre Markos University Campus"
+              loading="lazy"
+            />
+          </div>
+
           <div className="highlight-item">
             <div className="highlight-icon">
               <Layers3 size={25} />
@@ -337,16 +332,6 @@ function Home() {
             <div>
               <strong>Administration</strong>
               <span>Centralized management</span>
-            </div>
-          </div>
-
-          <div className="highlight-item">
-            <div className="highlight-icon">
-              <ShieldCheck size={25} />
-            </div>
-            <div>
-              <strong>Secure Platform</strong>
-              <span>Protected access</span>
             </div>
           </div>
 
@@ -584,29 +569,6 @@ function Home() {
             <a href="#services">Course Registration</a>
             <a href="#services">Academic Results</a>
             <a href="#services">Notifications</a>
-          </div>
-
-          <div className="footer-developer">
-
-            <div className="developer-top">
-              <Code2 size={19} />
-              <span>THE DEVELOPER</span>
-            </div>
-
-            <h3>Adane Maru<span>.</span></h3>
-
-            <p>
-              Computer Science Student
-              <br />
-              Full-Stack Web Developer
-            </p>
-
-            <div className="developer-divider"></div>
-
-            <span className="developer-credit">
-              DESIGNED & DEVELOPED WITH PASSION
-            </span>
-
           </div>
 
         </div>
