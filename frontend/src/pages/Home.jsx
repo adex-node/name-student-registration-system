@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Link } from "react-router-dom";
 
@@ -92,7 +93,7 @@ function Home() {
 
           <Link to="/" className="brand-logo">
             <div className="brand-icon">
-              <GraduationCap size={27} />
+              <GraduationCap size={28} />
             </div>
 
             <div className="brand-text">
@@ -119,6 +120,7 @@ function Home() {
       {/* HERO */}
       <section className="home-hero" id="home">
 
+        <div className="hero-overlay"></div>
         <div className="hero-grid-pattern"></div>
         <div className="hero-glow hero-glow-one"></div>
         <div className="hero-glow hero-glow-two"></div>
@@ -134,10 +136,9 @@ function Home() {
             </div>
 
             <h1>
-              Empowering
-              <span className="hero-gradient">Education</span>
-              Through
-              <span className="hero-gradient">Technology.</span>
+              A New Era of
+              <span className="hero-gradient">Digital</span>
+              <span className="hero-gradient">Education.</span>
             </h1>
 
             <p className="hero-description">
@@ -155,7 +156,7 @@ function Home() {
               </Link>
 
               <a href="#services" className="hero-secondary-btn">
-                Discover Services
+                Explore Services
                 <ChevronRight size={18} />
               </a>
 
@@ -176,7 +177,6 @@ function Home() {
             <div className="dashboard-decoration dashboard-decoration-one"></div>
             <div className="dashboard-decoration dashboard-decoration-two"></div>
 
-            {/* DEVELOPER PROFILE */}
             <div className="hero-profile-card">
               <div className="hero-profile-image">
                 <img
@@ -186,7 +186,7 @@ function Home() {
               </div>
 
               <div className="hero-profile-info">
-                <span>DESIGNED & DEVELOPED BY</span>
+                <span>PROJECT DEVELOPER</span>
                 <h3>Adane Maru</h3>
                 <p>Computer Science Student</p>
               </div>
@@ -208,7 +208,7 @@ function Home() {
 
                 <div className="dashboard-status">
                   <span></span>
-                  LIVE
+                  ONLINE
                 </div>
               </div>
 
@@ -244,7 +244,7 @@ function Home() {
 
                 <div className="activity-heading">
                   <strong>Platform Features</strong>
-                  <span>Explore</span>
+                  <span>AVAILABLE</span>
                 </div>
 
                 <div className="activity-row">
@@ -280,7 +280,6 @@ function Home() {
 
             </div>
 
-            {/* DIGITAL CAMPUS CARD */}
             <div className="floating-info floating-info-bottom">
               <div className="floating-info-icon purple-bg">
                 <Globe size={20} />
@@ -328,11 +327,7 @@ function Home() {
           </div>
 
           <div className="highlight-campus-image">
-            <img
-              src="/images/dmu-campus.jpg"
-              alt="Debre Markos University Campus"
-              loading="lazy"
-            />
+            
           </div>
 
           <div className="highlight-item">
@@ -581,7 +576,6 @@ function Home() {
             <a href="#services">Notifications</a>
           </div>
 
-          {/* DEVELOPER PROFILE */}
           <div className="footer-developer">
 
             <div className="developer-top">
