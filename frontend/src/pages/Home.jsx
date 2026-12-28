@@ -334,6 +334,7 @@ function Home() {
             <div className="highlight-icon">
               <Layers3 size={25} />
             </div>
+            
             <div>
               <strong>Administration</strong>
               <span>Centralized management</span>
