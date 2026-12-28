@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 
@@ -18,7 +17,8 @@ import {
   Globe,
   ArrowRight,
   Layers3,
-  ChevronRight
+  ChevronRight,
+  Code2
 } from "lucide-react";
 
 import "./Home.css";
@@ -135,13 +135,9 @@ function Home() {
 
             <h1>
               Empowering
-              <span className="hero-gradient">
-                Education
-              </span>
+              <span className="hero-gradient">Education</span>
               Through
-              <span className="hero-gradient">
-                Technology.
-              </span>
+              <span className="hero-gradient">Technology.</span>
             </h1>
 
             <p className="hero-description">
@@ -180,6 +176,22 @@ function Home() {
             <div className="dashboard-decoration dashboard-decoration-one"></div>
             <div className="dashboard-decoration dashboard-decoration-two"></div>
 
+            {/* DEVELOPER PROFILE */}
+            <div className="hero-profile-card">
+              <div className="hero-profile-image">
+                <img
+                  src="/images/4.jpg"
+                  alt="Adane Maru developer profile"
+                />
+              </div>
+
+              <div className="hero-profile-info">
+                <span>DESIGNED & DEVELOPED BY</span>
+                <h3>Adane Maru</h3>
+                <p>Computer Science Student</p>
+              </div>
+            </div>
+
             <div className="dashboard-preview">
 
               <div className="dashboard-topbar">
@@ -200,11 +212,10 @@ function Home() {
                 </div>
               </div>
 
-              {/* DEVELOPER NAME */}
               <div className="dashboard-welcome">
-                <span>DEVELOPER OF DMU PORTAL</span>
-                <h3>Adane Maru.</h3>
-                <p>Building a smarter digital university experience.</p>
+                <span>WELCOME TO DMU PORTAL</span>
+                <h3>Academic Management</h3>
+                <p>A smarter digital university experience.</p>
               </div>
 
               <div className="dashboard-stats">
@@ -316,7 +327,6 @@ function Home() {
             </div>
           </div>
 
-          {/* UNIVERSITY CAMPUS IMAGE */}
           <div className="highlight-campus-image">
             <img
               src="/images/dmu-campus.jpg"
@@ -497,7 +507,7 @@ function Home() {
 
       </section>
 
-      {/* CTA */}
+      {/* CALL TO ACTION */}
       <section className="home-cta" id="contact">
 
         <div className="cta-glow"></div>
@@ -530,7 +540,7 @@ function Home() {
 
       </section>
 
-      {/* PROFESSIONAL FOOTER */}
+      {/* FOOTER */}
       <footer className="home-footer">
 
         <div className="footer-main">
@@ -569,6 +579,29 @@ function Home() {
             <a href="#services">Course Registration</a>
             <a href="#services">Academic Results</a>
             <a href="#services">Notifications</a>
+          </div>
+
+          {/* DEVELOPER PROFILE */}
+          <div className="footer-developer">
+
+            <div className="developer-top">
+              <Code2 size={17} />
+              <span>PROJECT DEVELOPER</span>
+            </div>
+
+            <h3>Adane <span>Maru.</span></h3>
+
+            <p>
+              Computer Science Student<br />
+              Full-Stack Web Developer
+            </p>
+
+            <div className="developer-divider"></div>
+
+            <div className="developer-credit">
+              DESIGNED & DEVELOPED WITH PASSION
+            </div>
+
           </div>
 
         </div>
