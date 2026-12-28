@@ -730,8 +730,8 @@ a {
   background: #2563eb;
 }
 
-.section-heading h2,
-.about-content h2 {
+/* General section headings */
+.section-heading h2 {
   margin-top: 18px;
   font-family: 'Outfit', sans-serif;
   font-size: clamp(32px, 4vw, 43px);
@@ -740,7 +740,21 @@ a {
   color: var(--navy);
 }
 
-.section-heading h2 span,
+.section-heading h2 span {
+  color: #2563eb;
+}
+
+/* ABOUT THE PLATFORM HEADING - BLUE */
+.about-content h2 {
+  max-width: 520px;
+  margin-top: 18px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 40px;
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+  color: #2563eb;
+}
+
 .about-content h2 span {
   color: #2563eb;
 }
@@ -958,11 +972,6 @@ a {
   color: #2563eb;
   font-size: 10px;
   font-weight: 800;
-}
-
-.about-content h2 {
-  max-width: 520px;
-  font-size: 40px;
 }
 
 .about-content .section-eyebrow {
@@ -1694,6 +1703,7 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
 /* CHANGE DARK BACKGROUNDS TO WHITE */
 
 /* BRIGHTEN IMAGE 4.jpg */
