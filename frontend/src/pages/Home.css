@@ -2510,3 +2510,412 @@ body,
     scroll-behavior: auto !important;
   }
 }
+
+/* =========================================
+   DMU FINAL MOBILE COMPACT DESIGN
+   Desktop remains unchanged
+========================================= */
+
+@media (max-width: 700px) {
+
+  .home-navbar {
+    min-height: 60px;
+  }
+
+  .navbar-container {
+    min-height: 60px;
+    padding: 7px 0;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-text strong {
+    font-size: 18px;
+  }
+
+  .navbar-login {
+    padding: 8px 10px;
+    font-size: 8px;
+  }
+
+  .home-nav-links {
+    padding: 8px 2px 4px;
+  }
+
+  .home-nav-links a {
+    font-size: 9px;
+  }
+
+  /* HERO */
+  .hero-container {
+    padding: 42px 0 55px;
+    gap: 30px;
+  }
+
+  .hero-label {
+    padding: 7px 10px;
+    margin-bottom: 17px;
+    font-size: 7px;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(32px, 8vw, 43px);
+    line-height: 1.08;
+    letter-spacing: -1.3px;
+  }
+
+  .hero-description {
+    margin: 17px 0 20px;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .hero-primary-btn,
+  .hero-secondary-btn {
+    min-height: 40px;
+    font-size: 9px;
+  }
+
+  .hero-security {
+    margin-top: 18px;
+    font-size: 8px;
+  }
+
+  /* DASHBOARD */
+  .hero-dashboard-area {
+    max-width: 390px;
+    padding: 32px 5px 35px;
+  }
+
+  .dashboard-preview {
+    padding: 13px;
+  }
+
+  .dashboard-topbar {
+    padding-bottom: 12px;
+  }
+
+  .dashboard-brand-icon {
+    width: 29px;
+    height: 29px;
+  }
+
+  .dashboard-brand strong {
+    font-size: 11px;
+  }
+
+  .dashboard-brand span {
+    font-size: 7px;
+  }
+
+  .dashboard-welcome {
+    padding: 16px 0 12px;
+  }
+
+  .dashboard-welcome h3 {
+    font-size: 17px;
+  }
+
+  .dashboard-stat-card {
+    padding: 9px;
+  }
+
+  .dashboard-stat-icon {
+    width: 27px;
+    height: 27px;
+    margin-bottom: 8px;
+  }
+
+  .dashboard-stat-card > strong {
+    font-size: 20px;
+  }
+
+  .dashboard-activity {
+    padding-top: 14px;
+  }
+
+  .activity-row {
+    min-height: 35px;
+  }
+
+  .hero-profile-card {
+    padding: 6px 8px;
+  }
+
+  .hero-profile-image {
+    width: 30px;
+    height: 30px;
+  }
+
+  .floating-info {
+    padding: 7px 9px;
+    gap: 7px;
+  }
+
+  .floating-info-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .floating-info strong {
+    font-size: 9px;
+  }
+
+  .floating-info span {
+    font-size: 7px;
+  }
+
+  /* HIGHLIGHTS */
+  .platform-highlights {
+    padding: 18px 14px;
+  }
+
+  .highlights-container {
+    gap: 13px 9px;
+  }
+
+  .highlight-icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .highlight-item strong {
+    font-size: 9px;
+  }
+
+  .highlight-item span {
+    font-size: 7px;
+  }
+
+  .highlight-campus-image {
+    height: 85px;
+  }
+
+  /* SECTION HEADINGS */
+  .section-heading {
+    margin-bottom: 23px;
+  }
+
+  .section-eyebrow {
+    font-size: 8px;
+  }
+
+  .section-heading h2 {
+    margin: 12px 0 9px;
+    font-size: 26px;
+  }
+
+  .section-heading p {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  /* SERVICES */
+  .services-section {
+    padding: 48px 14px;
+  }
+
+  .services-grid {
+    gap: 10px;
+  }
+
+  .service-card {
+    min-height: 0;
+    padding: 15px;
+  }
+
+  .service-card-top {
+    margin-bottom: 12px;
+  }
+
+  .service-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .service-card h3 {
+    margin-bottom: 7px;
+    font-size: 14px;
+  }
+
+  .service-card p {
+    margin-bottom: 12px;
+    font-size: 9px;
+    line-height: 1.7;
+  }
+
+  .service-link {
+    font-size: 9px;
+  }
+
+  /* ABOUT */
+  .about-section {
+    padding: 48px 14px;
+  }
+
+  .about-container {
+    gap: 30px;
+  }
+
+  .about-visual {
+    min-height: 340px;
+  }
+
+  .about-university-card {
+    width: min(280px, 85%);
+    min-height: 310px;
+    padding: 22px 18px;
+  }
+
+  .about-university-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 18px;
+  }
+
+  .about-university-card h3 {
+    margin: 12px 0;
+    font-size: 27px;
+  }
+
+  .about-university-card p {
+    font-size: 9px;
+  }
+
+  .about-floating-card {
+    padding: 9px;
+    font-size: 8px;
+  }
+
+  .about-content h2 {
+    font-size: 27px;
+  }
+
+  .about-description {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .about-features {
+    gap: 9px;
+  }
+
+  .about-feature {
+    padding: 10px;
+    gap: 9px;
+  }
+
+  .about-feature strong {
+    font-size: 10px;
+  }
+
+  .about-feature span {
+    font-size: 8px;
+  }
+
+  .about-button {
+    margin-top: 20px;
+    padding: 11px 15px;
+    font-size: 9px;
+  }
+
+  /* CTA */
+  .home-cta {
+    padding: 48px 14px;
+  }
+
+  .cta-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+
+  .cta-content h2 {
+    margin: 13px 0;
+    font-size: 30px;
+  }
+
+  .cta-content p {
+    margin-bottom: 19px;
+    font-size: 10px;
+  }
+
+  .cta-button {
+    padding: 11px 16px;
+    font-size: 9px;
+  }
+
+  /* FOOTER */
+  .home-footer {
+    padding: 35px 14px 0;
+  }
+
+  .footer-main {
+    gap: 22px 12px;
+    padding-bottom: 28px;
+  }
+
+  .footer-brand p {
+    font-size: 9px;
+  }
+
+  .footer-column {
+    gap: 11px;
+  }
+
+  .footer-column h4 {
+    font-size: 9px;
+  }
+
+  .footer-column a {
+    font-size: 9px;
+  }
+
+  .footer-developer {
+    padding: 17px 14px;
+  }
+
+  .footer-developer h3 {
+    font-size: 22px;
+  }
+
+  .footer-developer p {
+    font-size: 9px;
+  }
+
+  .footer-bottom p {
+    font-size: 8px;
+  }
+}
+
+/* EXTRA SMALL PHONES */
+@media (max-width: 380px) {
+
+  .hero-content h1 {
+    font-size: 32px;
+  }
+
+  .hero-dashboard-area {
+    max-width: 340px;
+  }
+
+  .dashboard-preview {
+    padding: 10px;
+  }
+
+  .about-visual {
+    min-height: 310px;
+  }
+
+  .about-university-card {
+    min-height: 285px;
+  }
+
+  .cta-content h2 {
+    font-size: 27px;
+  }
+}
+
